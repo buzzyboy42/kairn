@@ -1,0 +1,104 @@
+/* Kairn's base stylesheet: linked before every game UI document's own styles (engine/ui/ui.cpp), so a project
+   only writes what it wants to change. Units: 1dp is one pixel at 1080 rows and scales with the window height. */
+
+body {
+	width: 100%;
+	height: 100%;
+	font-family: LatoLatin;
+	font-weight: normal;
+	font-style: normal;
+	font-size: 20dp;
+	color: #f2f2f2;
+}
+
+div, p, h1, h2, h3, h4, h5, h6, header, footer, section, form, ul, ol, li, panel, tabset tabs { display: block; }
+h1 { font-size: 2em; font-weight: bold; margin: 0.4em 0; }
+h2 { font-size: 1.5em; font-weight: bold; margin: 0.4em 0; }
+h3 { font-size: 1.2em; font-weight: bold; margin: 0.3em 0; }
+p { margin: 0.4em 0; }
+em, i { font-style: italic; }
+strong, b { font-weight: bold; }
+ul, ol { padding-left: 1.2em; }
+img { display: inline-block; }
+
+table { box-sizing: border-box; display: table; }
+tr { box-sizing: border-box; display: table-row; }
+td, th { box-sizing: border-box; display: table-cell; }
+col { box-sizing: border-box; display: table-column; }
+colgroup { display: table-column-group; }
+thead, tbody, tfoot { display: table-row-group; }
+th { font-weight: bold; }
+
+/* Buttons: <button> or <input type="button">. */
+button, input.button, input.submit {
+	display: inline-block;
+	box-sizing: border-box;
+	padding: 8dp 20dp;
+	border: 1dp #ffffff40;
+	border-radius: 6dp;
+	background-color: #1a1d24d0;
+	color: #f2f2f2;
+	text-align: center;
+	cursor: pointer;
+	tab-index: auto;
+	nav: auto;
+	transition: background-color border-color 0.12s linear-in-out;
+}
+button:hover, input.button:hover, input.submit:hover, button:focus-visible { background-color: #3a4150e0; border-color: #ffffffa0; }
+button:active, input.button:active, input.submit:active { background-color: #59627ae0; }
+button:disabled, input.button:disabled { color: #f2f2f260; background-color: #1a1d2480; }
+
+/* Text fields. */
+input.text, input.password, textarea {
+	box-sizing: border-box;
+	padding: 6dp 8dp;
+	border: 1dp #ffffff50;
+	border-radius: 4dp;
+	background-color: #0e1014c0;
+	color: #f2f2f2;
+	cursor: text;
+	tab-index: auto;
+}
+input.text:focus-visible, input.password:focus-visible, textarea:focus-visible { border-color: #ffffffc0; }
+input.text:placeholder-shown, input.password:placeholder-shown { color: #ffffff70; }
+input.text { width: 240dp; }
+textarea { width: 320dp; height: 120dp; }
+
+/* Sliders: <input type="range" min="0" max="1" step="0.05"/>. */
+input.range { display: inline-block; width: 240dp; height: 20dp; vertical-align: middle; tab-index: auto; }
+input.range slidertrack { height: 4dp; margin-top: 8dp; background-color: #ffffff40; border-radius: 2dp; }
+input.range sliderbar { width: 16dp; height: 16dp; margin-top: 2dp; border-radius: 8dp; background-color: #e8e8e8; }
+input.range sliderbar:hover, input.range sliderbar:active { background-color: #ffffff; }
+input.range sliderarrowdec, input.range sliderarrowinc { width: 0; height: 0; }
+
+/* Checkboxes and radio buttons. */
+input.checkbox, input.radio {
+	display: inline-block;
+	width: 18dp;
+	height: 18dp;
+	vertical-align: middle;
+	border: 1dp #ffffff80;
+	background-color: #0e1014c0;
+	tab-index: auto;
+}
+input.radio { border-radius: 9dp; }
+input.checkbox:checked, input.radio:checked { background-color: #e8e8e8; }
+
+/* Drop-down lists: <select><option value="a">A</option></select>. */
+select { display: inline-block; width: 200dp; height: 32dp; text-align: left; vertical-align: middle; tab-index: auto; }
+select selectvalue { margin-right: 28dp; padding: 6dp 8dp; height: 20dp; background-color: #0e1014c0; border: 1dp #ffffff50; }
+select selectarrow { width: 28dp; height: 32dp; background-color: #2a2f3a; }
+select selectbox { background-color: #1a1d24f0; border: 1dp #ffffff50; }
+select selectbox option { padding: 4dp 8dp; }
+select selectbox option:hover { background-color: #3a4150; }
+
+/* Scrollbars (overflow: auto / scroll). */
+scrollbarvertical { width: 10dp; margin-left: 2dp; }
+scrollbarvertical slidertrack { background-color: #ffffff18; border-radius: 5dp; }
+scrollbarvertical sliderbar { background-color: #ffffff70; border-radius: 5dp; min-height: 24dp; }
+scrollbarvertical sliderarrowdec, scrollbarvertical sliderarrowinc { height: 0; }
+scrollbarhorizontal { height: 10dp; }
+scrollbarhorizontal slidertrack { background-color: #ffffff18; border-radius: 5dp; }
+scrollbarhorizontal sliderbar { background-color: #ffffff70; border-radius: 5dp; min-width: 24dp; }
+scrollbarhorizontal sliderarrowdec, scrollbarhorizontal sliderarrowinc { width: 0; }
+scrollbarcorner { background-color: transparent; }

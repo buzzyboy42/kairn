@@ -1,0 +1,25 @@
+body { background-color: #05070ab0; }
+
+#panel {
+	width: 460dp;
+	margin: 18% auto 0;
+	padding: 28dp 36dp 20dp;
+	border-radius: 14dp;
+	background-color: #11141bf0;
+	border: 1dp #ffffff26;
+	text-align: center;
+}
+#panel h1 { margin: 0 0 22dp; font-size: 40dp; letter-spacing: 2dp; }
+#panel button { display: block; width: 100%; margin: 10dp 0; font-size: 22dp; padding: 10dp; }
+#quit:hover { background-color: #7a2c2ce0; }
+
+.row { margin: 16dp 0; text-align: left; }
+.row .name { display: inline-block; width: 120dp; color: #ffffffc0; vertical-align: middle; }
+.row input.range { width: 220dp; }
+.row .num { display: inline-block; width: 70dp; text-align: right; vertical-align: middle; }
+.pair { margin: 10dp 0; }
+.pair button { display: inline-block; width: 49%; margin: 0; }
+#save { margin-right: 2%; }
+.note { color: #ffd36b; font-size: 17dp; }
+.stat { color: #ffffffa0; font-size: 17dp; }
+.hint { margin-top: 14dp; font-size: 15dp; color: #ffffff70; }

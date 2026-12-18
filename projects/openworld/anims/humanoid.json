@@ -1,0 +1,42 @@
+// The openworld characters' animation graph (docs topic "animation", Graphs). The player and the townsfolk use it.
+{
+  "params": {
+    "dive": "trigger",   // a forward roll (the player: Q / pad LB)
+    "wave": false        // raise the right hand and wave (pedestrians greeting the player)
+  },
+  "layers": [
+    {
+      "name": "base",
+      "states": {
+        "move": {"blend": "speed", "clips": [[0, "idle"], [1.4, "walk"], [4.5, "run"]], "match_speed": true},
+        // Aiming: the body faces the aim, so the legs follow the direction of travel (strafe + = right).
+        "strafe": {"blend": ["strafe", "forward"], "match_speed": true, "clips": [
+          [[0, 0], "idle"],
+          [[0, 1.4], "walk"], [[0, -1.4], "walk_back"], [[1.4, 0], "walk_right"], [[-1.4, 0], "walk_left"],
+          [[0, 4.5], "run"], [[0, -4.5], "run_back"], [[4.5, 0], "run_right"], [[-4.5, 0], "run_left"]]},
+        // Standing and turning (turn: degrees/s, + = left): small steps.
+        "turn": {"clip": "turn_step"},
+        "dive": {"clip": "dive_roll", "loop": false, "root_motion": true}
+      },
+      "transitions": [
+        {"from": "*", "to": "dive", "when": "dive and grounded", "fade": 0.12},
+        {"from": "dive", "to": "move", "when": "finished", "fade": 0.25},
+        {"from": "move", "to": "strafe", "when": "aiming > 0.5", "fade": 0.25},
+        {"from": "strafe", "to": "move", "when": "aiming < 0.3", "fade": 0.3},
+        {"from": "move", "to": "turn", "when": "speed < 0.3 and turn > 70 or speed < 0.3 and turn < -70", "fade": 0.15},
+        {"from": "strafe", "to": "turn", "when": "speed < 0.3 and turn > 70 or speed < 0.3 and turn < -70", "fade": 0.15},
+        {"from": "turn", "to": "strafe", "when": "aiming > 0.5 and speed > 0.6 or aiming > 0.5 and time > 0.3 and turn < 25 and turn > -25", "fade": 0.25},
+        {"from": "turn", "to": "move", "when": "speed > 0.6 or time > 0.3 and turn < 25 and turn > -25", "fade": 0.25}
+      ]
+    },
+    {
+      "name": "wave",
+      "mask": "upper_arm.R",
+      "states": {"off": {}, "on": {"clip": "wave"}},
+      "transitions": [
+        {"from": "off", "to": "on", "when": "wave and not aiming", "fade": 0.35},
+        {"from": "on", "to": "off", "when": "not wave or aiming", "fade": 0.35}
+      ]
+    }
+  ]
+}

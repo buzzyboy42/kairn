@@ -1,0 +1,55 @@
+<rml>
+<!-- The launcher (engine/app/launcher.cpp, docs/shipping.md): a packaged game opens with it, and `--launcher` shows
+     it in development. Model "kairn_launcher": title, page ("main" | "settings"), scale, quality (0-2), fullscreen,
+     volume; play(), settings(), back(), quality(n), quit(). -->
+<head>
+<title>Launcher</title>
+<style>
+body { z-index: 900; background-color: #04060aa8; }
+#panel { position: absolute; left: 8%; top: 22%; width: 520dp; }
+h1 { font-size: 64dp; letter-spacing: 3dp; margin: 0 0 6dp; font-effect: shadow(3dp 3dp #000000c0); }
+.sub { font-size: 18dp; color: #ffffff90; margin-bottom: 34dp; }
+.main button { display: block; width: 300dp; margin: 12dp 0; font-size: 24dp; padding: 12dp; text-align: left; }
+#quit:hover { background-color: #7a2c2ce0; }
+.settings { width: 520dp; padding: 24dp 30dp 18dp; border-radius: 14dp; background-color: #11141bf0; border: 1dp #ffffff26; }
+.settings h2 { margin: 0 0 16dp; }
+.row { margin: 16dp 0; }
+.row .name { display: inline-block; width: 150dp; color: #ffffffc0; vertical-align: middle; }
+.row input.range { width: 230dp; }
+.row .num { display: inline-block; width: 70dp; text-align: right; vertical-align: middle; }
+.choices button { display: inline-block; width: 100dp; margin: 0 4dp 0 0; padding: 6dp; font-size: 18dp; }
+.choices button.on { background-color: #f2c94c; color: #11141b; border-color: #f2c94c; }
+#back { display: block; width: 100%; margin-top: 22dp; font-size: 22dp; padding: 10dp; }
+.hint { margin-top: 12dp; font-size: 15dp; color: #ffffff70; }
+</style>
+</head>
+<body data-model="kairn_launcher">
+<div id="panel">
+	<h1>{{title}}</h1>
+	<div class="sub">Made with Kairn</div>
+	<div class="main" data-if="page == 'main'">
+		<button id="play" data-event-click="play()" autofocus>Play</button>
+		<button id="settings" data-event-click="settings()">Settings</button>
+		<button id="quit" data-event-click="quit()">Quit</button>
+	</div>
+	<div class="settings" data-if="page == 'settings'">
+		<h2>Settings</h2>
+		<div class="row"><span class="name">Quality</span><span class="choices">
+			<button id="q_low" data-class-on="quality == 0" data-event-click="quality(0)">Low</button>
+			<button id="q_medium" data-class-on="quality == 1" data-event-click="quality(1)">Medium</button>
+			<button id="q_high" data-class-on="quality == 2" data-event-click="quality(2)">High</button>
+		</span></div>
+		<div class="row"><span class="name">Resolution</span>
+			<input id="scale" type="range" min="0.5" max="1" step="0.01" data-value="scale"/>
+			<span class="num">{{scale * 100 | format(0)}}%</span></div>
+		<div class="row"><span class="name">Volume</span>
+			<input id="volume" type="range" min="0" max="1" step="0.05" data-value="volume"/>
+			<span class="num">{{volume * 100 | format(0)}}%</span></div>
+		<div class="row"><span class="name">Fullscreen</span>
+			<input id="fullscreen" type="checkbox" data-checked="fullscreen"/></div>
+		<button id="back" data-event-click="back()">Save and go back</button>
+		<div class="hint">Saved for next time. Resolution is the 3D image before upscaling.</div>
+	</div>
+</div>
+</body>
+</rml>

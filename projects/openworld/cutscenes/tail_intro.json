@@ -1,0 +1,25 @@
+{
+  "note": "Intro to 'Tail Job' (scripts/missions/tail.luau). Ray calls about a man skimming his takings; the sedan on Church Street.",
+  "length": 15,
+  "letterbox": true,
+  "actors": ["player", "tail_driver"],
+  "shots": [
+    {"at": 0, "note": "push in on the player", "track": "player",
+     "pos": [[1.7, 1.9, -4.6], [0.7, 1.7, -2.5]], "look_at": "player", "fov": 38, "ease": "out"},
+    {"at": 4.5, "note": "the sedan on Church Street, the driver beside it",
+     "pos": [[126, 98.6, 42], [124.5, 98, 47]], "target": [[120.5, 96.6, 62], [120.5, 96.5, 62]], "fov": [42, 34]},
+    {"at": 9, "note": "high over the main road, out toward the hideout",
+     "pos": [[150, 128, -40], [175, 124, -62]], "target": [[400, 72, -285], [405, 70, -290]], "fov": 34, "ease": "linear"},
+    {"at": 12.4, "note": "back on the player, over the shoulder", "track": "player",
+     "pos": [[1.1, 1.75, 2.9], [0.75, 1.7, 2.3]], "target": [0.2, 1.5, -12], "fov": 50}
+  ],
+  "events": [
+    {"at": 0, "fade": 1, "for": 0},
+    {"at": 0, "fade": "in", "for": 0.8},
+    {"at": 0.6, "say": "Somebody's been skimming my takings. I know who.", "who": "Ray", "for": 3.6},
+    {"at": 4.7, "say": "Silver sedan on Church Street. He's about to leave.", "who": "Ray", "for": 4},
+    {"at": 9.1, "say": "Follow him to wherever he stashes it. Hang back, he's jumpy.", "who": "Ray", "for": 3.2},
+    {"at": 12.6, "say": "And don't lose him.", "who": "Ray", "for": 2},
+    {"at": 14.4, "fade": "out", "for": 0.5}
+  ]
+}

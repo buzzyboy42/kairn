@@ -1,0 +1,12 @@
+/build/
+/third_party/
+/.tools/
+.DS_Store
+*.metal.cache
+/dist/
+*.log
+# Website: private hosting details and working files
+/site/deploy.env
+/site/landing/reference_content.html
+/site/landing/notes_codex_reply.md
+/site/landing/.check/

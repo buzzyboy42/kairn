@@ -1,0 +1,16 @@
+{
+  "entities": {
+    "main_16": {"building": {"color": [0.62, 0.6, 0.58], "floors": 2, "roof": "gable", "roof_color": [0.42, 0.18, 0.12], "size": [8.6, 7.8]}, "pos": [-98.33, 0, -1.12], "ground": true, "rot": [0, 16.3, 0], "body": "static"},
+    "main_17": {"building": {"color": [0.8, 0.72, 0.55], "floors": 4, "size": [10.5, 9.4]}, "pos": [-72.29, 0, -9.44], "ground": true, "rot": [0, 15.6, 0], "body": "static"},
+    "main_18": {"building": {"color": [0.7, 0.52, 0.42], "floors": 5, "size": [15.7, 10.4]}, "pos": [-41.36, 0, -18.23], "ground": true, "rot": [0, 14.3, 0], "body": "static"},
+    "main_19": {"building": {"color": [0.56, 0.58, 0.62], "floors": 5, "size": [14.5, 10.2]}, "pos": [-19.64, 0, -23.43], "ground": true, "rot": [0, 13.3, 0], "body": "static"},
+    "north_2": {"building": {"color": [0.7, 0.52, 0.42], "floors": 3, "roof": "gable", "roof_color": [0.5, 0.26, 0.16], "size": [11.0, 9.7]}, "pos": [-3.87, 0, -106.79], "ground": true, "rot": [0, 99.5, 0], "body": "static"},
+    "north_3": {"building": {"color": [0.78, 0.74, 0.66], "floors": 1, "roof": "gable", "roof_color": [0.5, 0.26, 0.16], "size": [11.5, 7.4]}, "pos": [-7.59, 0, -122.26], "ground": true, "rot": [0, 99.3, 0], "body": "static"},
+    "north_4": {"building": {"color": [0.62, 0.6, 0.58], "floors": 1, "roof": "gable", "roof_color": [0.42, 0.18, 0.12], "size": [10.4, 9.3]}, "pos": [-9.6, 0, -140.8], "ground": true, "rot": [0, 99.0, 0], "body": "static"},
+    "north_5": {"building": {"color": [0.78, 0.74, 0.66], "floors": 5, "size": [14.6, 11.0]}, "pos": [-17.33, 0, -43.8], "ground": true, "rot": [0, 99.8, 0], "body": "static"},
+    "north_6": {"building": {"color": [0.62, 0.6, 0.58], "floors": 4, "size": [13.6, 9.8]}, "pos": [-23.54, 0, -83.61], "ground": true, "rot": [0, 99.6, 0], "body": "static"},
+    "north_7": {"building": {"color": [0.84, 0.8, 0.72], "floors": 1, "roof": "gable", "roof_color": [0.35, 0.2, 0.15], "size": [11.2, 8.5]}, "pos": [-26.17, 0, -103.07], "ground": true, "rot": [0, 99.5, 0], "body": "static"},
+    "north_8": {"building": {"color": [0.8, 0.72, 0.55], "floors": 2, "roof": "gable", "roof_color": [0.35, 0.2, 0.15], "size": [8.5, 7.4]}, "pos": [-28.19, 0, -118.89], "ground": true, "rot": [0, 99.3, 0], "body": "static"},
+    "north_9": {"building": {"color": [0.72, 0.66, 0.56], "floors": 1, "roof": "gable", "roof_color": [0.5, 0.26, 0.16], "size": [10.9, 9.0]}, "pos": [-32.71, 0, -141.92], "ground": true, "rot": [0, 99.0, 0], "body": "static"}
+  }
+}

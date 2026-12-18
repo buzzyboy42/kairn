@@ -1,0 +1,7 @@
+# Goes inside the site block of the domain that serves the website (buzzcloud.win), before any catch-all handle.
+# /kairn → the Kairn website's server (user unit kairn-site on :4390; site/deploy.sh). The prefix is stripped, so
+# the site uses relative URLs only. Replace SITE_HOST with the machine that runs it.
+redir /kairn /kairn/ 308
+handle_path /kairn/* {
+	reverse_proxy SITE_HOST:4390
+}

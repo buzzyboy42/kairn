@@ -1,0 +1,6 @@
+{
+  "entities": {
+    "lakeside_1": {"building": {"color": [0.72, 0.5, 0.4], "floors": 3, "roof": "gable", "roof_color": [0.32, 0.2, 0.16], "size": [10, 8]}, "pos": [180, 0, 268], "ground": true, "rot": [0, 95, 0], "body": "static"},
+    "lakeside_2": {"building": {"color": [0.62, 0.68, 0.74], "floors": 2, "roof": "gable", "roof_color": [0.3, 0.3, 0.34], "size": [8, 7]}, "pos": [174, 0, 320], "ground": true, "rot": [0, 80, 0], "body": "static"}
+  }
+}

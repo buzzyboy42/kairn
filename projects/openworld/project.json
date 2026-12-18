@@ -1,0 +1,8 @@
+{
+  "name": "openworld",
+  "title": "Open World",
+  "version": "0.12",
+  "main": "scripts/main.luau",
+  "scene": "world/scene.json",
+  "render": {"scale": 0.67, "textureBudget": 64}
+}

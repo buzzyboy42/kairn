@@ -1,0 +1,30 @@
+<rml>
+<head>
+	<title>Pause menu</title>
+	<link type="text/rcss" href="menu.rcss"/>
+</head>
+<body data-model="menu">
+	<div id="panel">
+		<h1>Paused</h1>
+		<button id="resume" data-event-click="resume()" autofocus>Resume</button>
+		<div class="row">
+			<span class="name">Volume</span>
+			<input type="range" min="0" max="1" step="0.05" data-value="volume" data-event-change="set_volume(ev.value)"/>
+			<span class="num">{{volume * 100 | format(0)}}%</span>
+		</div>
+		<div class="row">
+			<span class="name">Time of day</span>
+			<input type="range" min="0" max="24" step="0.25" data-value="time" data-event-change="set_time(ev.value)"/>
+			<span class="num">{{clock}}</span>
+		</div>
+		<div class="pair">
+			<button id="save" data-event-click="save_game()">Save</button>
+			<button id="load" data-event-click="load_game()">Load</button>
+		</div>
+		<p class="note" data-if="note != ''">{{note}}</p>
+		<p class="stat">Travelled {{travelled}}</p>
+		<button id="quit" data-event-click="quit()">Quit</button>
+		<p class="hint">Esc to resume</p>
+	</div>
+</body>
+</rml>

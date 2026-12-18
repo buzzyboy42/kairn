@@ -1,0 +1,14 @@
+[Unit]
+Description=Kairn website (static) on :4390
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/mason/kairn-site
+ExecStart=/home/mason/.local/opt/node/bin/node server.js
+Environment=PORT=4390
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

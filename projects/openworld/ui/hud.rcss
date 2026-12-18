@@ -1,0 +1,135 @@
+/* openworld HUD. Sizes in dp (1dp = 1px at 1080 rows), so it scales with the window. */
+
+#clock {
+	position: absolute;
+	top: 28dp;
+	left: 32dp;
+	padding: 8dp 16dp;
+	border-radius: 8dp;
+	background-color: #0c0f14a0;
+	font-size: 22dp;
+}
+#clock .time { font-weight: bold; }
+#clock .weather { margin-left: 12dp; color: #ffffffb0; }
+
+#minimap {
+	position: absolute;
+	left: 32dp;
+	bottom: 92dp;
+	width: 230dp;
+	height: 230dp;
+	overflow: hidden;
+	border-radius: 12dp;
+	border: 2dp #ffffff50;
+	background-color: #0c0f14;
+}
+#map { position: absolute; image-color: #ffffffe8; }
+#me {
+	position: absolute;
+	left: 103dp;
+	top: 103dp;
+	width: 20dp;
+	height: 20dp;
+}
+#me .dot { position: absolute; left: 4dp; top: 4dp; width: 12dp; height: 12dp; border-radius: 6dp;
+	background-color: #ffd36b; border: 2dp #10131a; }
+#me .nose { position: absolute; left: 8dp; top: -6dp; width: 4dp; height: 12dp; border-radius: 2dp; background-color: #ffd36b; }
+#minimap .north { position: absolute; top: 4dp; left: 107dp; font-size: 14dp; font-weight: bold; color: #ffffffd0;
+	font-effect: shadow(0 1dp #000); }
+
+#vitals {
+	position: absolute;
+	bottom: 36dp;
+	left: 32dp;
+	width: 280dp;
+}
+#vitals .label { font-size: 15dp; color: #ffffffb0; margin-bottom: 4dp; }
+.bar {
+	height: 12dp;
+	border-radius: 6dp;
+	background-color: #0c0f14b0;
+	border: 1dp #ffffff30;
+}
+.bar .fill {
+	height: 100%;
+	border-radius: 6dp;
+	decorator: linear-gradient(90deg, #4fc36a, #a6e36b);
+	transition: width 0.3s cubic-out;
+}
+.bar .fill.low { decorator: linear-gradient(90deg, #d8453c, #f08a4b); }
+
+#prompt {
+	position: absolute;
+	top: 62%;
+	width: 100%;
+	text-align: center;
+	font-size: 22dp;
+	font-effect: shadow(0 2dp #000a);
+}
+#prompt .key {
+	display: inline-block;
+	width: 30dp;
+	height: 30dp;
+	line-height: 30dp;
+	margin-right: 10dp;
+	border-radius: 6dp;
+	background-color: #f2f2f2;
+	color: #10131a;
+	font-weight: bold;
+}
+
+#speedo {
+	position: absolute;
+	right: 40dp;
+	bottom: 36dp;
+	width: 220dp;
+	padding: 14dp 18dp;
+	border-radius: 10dp;
+	background-color: #0c0f14b0;
+	text-align: right;
+}
+#speedo .speed { font-size: 64dp; font-weight: bold; line-height: 64dp; }
+#speedo .unit { font-size: 16dp; color: #ffffffa0; }
+#speedo .gear {
+	position: absolute;
+	left: 18dp;
+	top: 14dp;
+	font-size: 30dp;
+	color: #ffd36b;
+	font-weight: bold;
+}
+#speedo .rpm { height: 6dp; margin-top: 10dp; border-radius: 3dp; background-color: #ffffff20; }
+#speedo .rpm .fill { height: 100%; border-radius: 3dp; background-color: #f2f2f2; }
+#speedo .rpm .fill.redline { background-color: #ff5a4a; }
+
+/* Combat, wanted level, mission (scripts/main.luau) */
+.bar.armor { margin-top: 4dp; height: 6dp; }
+.bar.armor .fill { decorator: linear-gradient(90deg, #4f8fd8, #8ec0f0); }
+
+#blip { position: absolute; width: 14dp; height: 14dp; border-radius: 7dp; background-color: #ffcc2e;
+	border: 2dp #10131a; }
+#blip.edge { background-color: #ffcc2ec0; }
+
+/* Stars as diamonds (the HUD font has no star glyph). */
+#stars { position: absolute; top: 34dp; right: 36dp; }
+#stars .star { display: inline-block; width: 20dp; height: 20dp; margin-left: 14dp; transform: rotate(45deg);
+	background-color: #ffffff26; border: 2dp #00000080; }
+#stars .star.on { background-color: #f2f2f2; }
+#stars.flash .star.on { background-color: #6aa7ff; }
+
+#weapon { position: absolute; top: 84dp; right: 32dp; text-align: right; font-effect: shadow(0 1dp #000); }
+#weapon .name { font-size: 16dp; color: #ffffffb0; text-transform: uppercase; letter-spacing: 1dp; }
+#weapon .ammo { font-size: 26dp; font-weight: bold; }
+#weapon .list { font-size: 15dp; color: #ffffffc0; text-transform: uppercase; letter-spacing: 1dp; margin-top: 4dp; }
+
+#crosshair { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+#crosshair .h { position: absolute; left: -9dp; top: -1dp; width: 18dp; height: 2dp; background-color: #ffffffd0; }
+#crosshair .v { position: absolute; left: -1dp; top: -9dp; width: 2dp; height: 18dp; background-color: #ffffffd0; }
+
+#objective { position: absolute; bottom: 120dp; left: 0; right: 0; text-align: center; font-size: 24dp;
+	font-effect: shadow(0 2dp #000); }
+#objective .dist { color: #ffcc2e; }
+
+#big { position: absolute; top: 34%; left: 0; right: 0; text-align: center; font-effect: shadow(0 3dp #000); }
+#big .big { font-size: 84dp; font-weight: bold; letter-spacing: 4dp; color: #f2f2f2; }
+#big .sub { font-size: 28dp; color: #ffffffd0; margin-top: 8dp; }

@@ -1,0 +1,26 @@
+{
+  "entities": {
+    "main_0":  {"building": {"color": [0.56, 0.58, 0.62], "floors": 3, "roof": "gable", "roof_color": [0.42, 0.18, 0.12], "size": [9.3, 7.5]}, "pos": [-165.36, 0, 42.06], "ground": true, "rot": [0, 15.8, 0], "body": "static"},
+    "main_1":  {"building": {"color": [0.78, 0.74, 0.66], "floors": 1, "size": [9.0, 8.7]}, "pos": [-140.82, 0, 35.61], "ground": true, "rot": [0, 16.3, 0], "body": "static"},
+    "main_2":  {"building": {"color": [0.62, 0.6, 0.58], "floors": 1, "roof": "gable", "roof_color": [0.42, 0.18, 0.12], "size": [10.5, 8.7]}, "pos": [-125.64, 0, 31.2], "ground": true, "rot": [0, 16.5, 0], "body": "static"},
+    "main_3":  {"building": {"color": [0.7, 0.52, 0.42], "floors": 2, "roof": "gable", "roof_color": [0.42, 0.18, 0.12], "size": [8.2, 9.6]}, "pos": [-111.0, 0, 27.29], "ground": true, "rot": [0, 16.5, 0], "body": "static"},
+    "main_4":  {"building": {"color": [0.84, 0.8, 0.72], "floors": 4, "size": [11.9, 11.3]}, "pos": [-51.38, 0, 11.15], "ground": true, "rot": [0, 15.0, 0], "body": "static"},
+    "main_5":  {"building": {"color": [0.8, 0.72, 0.55], "floors": 4, "size": [11.8, 11.0]}, "pos": [-21.68, 0, 3.37], "ground": true, "rot": [0, 13.6, 0], "body": "static"},
+    "main_13": {"building": {"color": [0.8, 0.72, 0.55], "floors": 3, "roof": "gable", "roof_color": [0.42, 0.18, 0.12], "size": [10.8, 8.5]}, "pos": [-171.64, 0, 19.93], "ground": true, "rot": [0, 15.8, 0], "body": "static"},
+    "main_14": {"building": {"color": [0.72, 0.66, 0.56], "floors": 3, "roof": "gable", "roof_color": [0.42, 0.18, 0.12], "size": [9.6, 7.3]}, "pos": [-141.53, 0, 11.87], "ground": true, "rot": [0, 16.4, 0], "body": "static"},
+    "main_15": {"building": {"color": [0.78, 0.74, 0.66], "floors": 3, "roof": "gable", "roof_color": [0.35, 0.2, 0.15], "size": [9.8, 7.3]}, "pos": [-126.67, 0, 7.47], "ground": true, "rot": [0, 16.5, 0], "body": "static"},
+    "mill_0":  {"building": {"color": [0.8, 0.72, 0.55], "floors": 3, "size": [12.5, 10.4]}, "pos": [-87.88, 0, 29.32], "ground": true, "rot": [0, -98.9, 0], "body": "static"},
+    "mill_1":  {"building": {"color": [0.84, 0.8, 0.72], "floors": 3, "roof": "gable", "roof_color": [0.25, 0.26, 0.28], "size": [9.4, 8.4]}, "pos": [-88.72, 0, 46.98], "ground": true, "rot": [0, -92.8, 0], "body": "static"},
+    "mill_2":  {"building": {"color": [0.72, 0.66, 0.56], "floors": 1, "roof": "gable", "roof_color": [0.5, 0.26, 0.16], "size": [9.1, 7.1]}, "pos": [-86.92, 0, 72.06], "ground": true, "rot": [0, -82.8, 0], "body": "static"},
+    "mill_3":  {"building": {"color": [0.7, 0.52, 0.42], "floors": 2, "roof": "gable", "roof_color": [0.5, 0.26, 0.16], "size": [10.7, 9.8]}, "pos": [-85.97, 0, 87.53], "ground": true, "rot": [0, -80.4, 0], "body": "static"},
+    "mill_4":  {"building": {"color": [0.78, 0.74, 0.66], "floors": 1, "size": [9.1, 7.1]}, "pos": [-79.37, 0, 115.11], "ground": true, "rot": [0, -78.6, 0], "body": "static"},
+    "mill_5":  {"building": {"color": [0.84, 0.8, 0.72], "floors": 1, "roof": "gable", "roof_color": [0.5, 0.26, 0.16], "size": [8.9, 7.8]}, "pos": [-77.04, 0, 128.26], "ground": true, "rot": [0, -78.2, 0], "body": "static"},
+    "mill_6":  {"building": {"color": [0.78, 0.74, 0.66], "floors": 3, "roof": "gable", "roof_color": [0.35, 0.2, 0.15], "size": [9.1, 7.4]}, "pos": [-73.77, 0, 142.96], "ground": true, "rot": [0, -78.4, 0], "body": "static"},
+    "mill_7":  {"building": {"color": [0.8, 0.72, 0.55], "floors": 5, "size": [14.6, 10.2]}, "pos": [-64.53, 0, 30.86], "ground": true, "rot": [0, -99.5, 0], "body": "static"},
+    "mill_8":  {"building": {"color": [0.78, 0.74, 0.66], "floors": 2, "roof": "gable", "roof_color": [0.35, 0.2, 0.15], "size": [9.4, 7.1]}, "pos": [-68.02, 0, 47.99], "ground": true, "rot": [0, -92.8, 0], "body": "static"},
+    "mill_9":  {"building": {"color": [0.84, 0.8, 0.72], "floors": 2, "size": [10.0, 9.5]}, "pos": [-65.53, 0, 71.28], "ground": true, "rot": [0, -82.3, 0], "body": "static"},
+    "mill_10": {"building": {"color": [0.8, 0.72, 0.55], "floors": 1, "roof": "gable", "roof_color": [0.25, 0.26, 0.28], "size": [12.0, 9.9]}, "pos": [-60.53, 0, 99.5], "ground": true, "rot": [0, -79.1, 0], "body": "static"},
+    "mill_11": {"building": {"color": [0.8, 0.72, 0.55], "floors": 2, "size": [8.2, 9.0]}, "pos": [-57.86, 0, 115.38], "ground": true, "rot": [0, -78.4, 0], "body": "static"},
+    "mill_12": {"building": {"color": [0.7, 0.52, 0.42], "floors": 2, "size": [9.8, 7.8]}, "pos": [-52.98, 0, 141.88], "ground": true, "rot": [0, -78.6, 0], "body": "static"}
+  }
+}

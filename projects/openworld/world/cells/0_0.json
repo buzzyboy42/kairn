@@ -1,0 +1,19 @@
+{
+  "entities": {
+    "well":       {"primitive": "sphere", "pos": [3, 0.4, -2], "ground": true, "scale": [1.6, 0.8, 1.6], "material": {"color": [0.5, 0.5, 0.48]}, "body": "static"},
+    "church_0":   {"building": {"color": [0.7, 0.52, 0.42], "floors": 1, "roof": "gable", "roof_color": [0.42, 0.18, 0.12], "size": [11.1, 7.3]}, "pos": [110.51, 0, 11.84], "ground": true, "rot": [0, -76.2, 0], "body": "static"},
+    "church_1":   {"building": {"color": [0.7, 0.52, 0.42], "floors": 1, "roof": "gable", "roof_color": [0.35, 0.2, 0.15], "size": [9.2, 8.9]}, "pos": [112.49, 0, 26.86], "ground": true, "rot": [0, -83.2, 0], "body": "static"},
+    "church_2":   {"building": {"color": [0.78, 0.74, 0.66], "floors": 3, "roof": "gable", "roof_color": [0.5, 0.26, 0.16], "size": [10.0, 7.9]}, "pos": [112.42, 0, 51.32], "ground": true, "rot": [0, -98.1, 0], "body": "static"},
+    "church_3":   {"building": {"color": [0.8, 0.72, 0.55], "floors": 3, "roof": "gable", "roof_color": [0.35, 0.2, 0.15], "size": [11.3, 7.0]}, "pos": [106.98, 0, 81.3], "ground": true, "rot": [0, -103.0, 0], "body": "static"},
+    "church_4":   {"building": {"color": [0.62, 0.6, 0.58], "floors": 3, "roof": "gable", "roof_color": [0.25, 0.26, 0.28], "size": [8.2, 7.1]}, "pos": [101.07, 0, 105.38], "ground": true, "rot": [0, -104.3, 0], "body": "static"},
+    "church_5":   {"building": {"color": [0.8, 0.72, 0.55], "floors": 1, "roof": "gable", "roof_color": [0.25, 0.26, 0.28], "size": [9.8, 9.5]}, "pos": [132.41, 0, 11.55], "ground": true, "rot": [0, -77.9, 0], "body": "static"},
+    "church_6":   {"building": {"color": [0.84, 0.8, 0.72], "floors": 1, "roof": "gable", "roof_color": [0.25, 0.26, 0.28], "size": [10.5, 8.9]}, "pos": [134.53, 0, 26.91], "ground": true, "rot": [0, -84.5, 0], "body": "static"},
+    "church_7":   {"building": {"color": [0.78, 0.74, 0.66], "floors": 1, "roof": "gable", "roof_color": [0.5, 0.26, 0.16], "size": [10.8, 8.9]}, "pos": [134.7, 0, 44.21], "ground": true, "rot": [0, -94.4, 0], "body": "static"},
+    "church_8":   {"building": {"color": [0.7, 0.52, 0.42], "floors": 1, "size": [9.1, 8.4]}, "pos": [129.73, 0, 74.34], "ground": true, "rot": [0, -101.8, 0], "body": "static"},
+    "church_9":   {"building": {"color": [0.72, 0.66, 0.56], "floors": 2, "roof": "gable", "roof_color": [0.42, 0.18, 0.12], "size": [10.0, 10.0]}, "pos": [124.65, 0, 99.88], "ground": true, "rot": [0, -103.9, 0], "body": "static"},
+    "church_10":  {"building": {"color": [0.56, 0.58, 0.62], "floors": 2, "roof": "gable", "roof_color": [0.25, 0.26, 0.28], "size": [8.6, 8.6]}, "pos": [120.19, 0, 114.61], "ground": true, "rot": [0, -104.4, 0], "body": "static"},
+    "lakeside_0": {"building": {"color": [0.86, 0.82, 0.74], "floors": 2, "roof": "gable", "roof_color": [0.45, 0.22, 0.14], "size": [9, 8]}, "pos": [163, 0, 236], "ground": true, "rot": [0, 90, 0], "body": "static"},
+    "boathouse":  {"building": {"color": [0.5, 0.36, 0.26], "floors": 1, "roof": "gable", "roof_color": [0.28, 0.16, 0.1], "size": [7, 6]}, "pos": [150.5, 0, 252], "ground": true, "rot": [0, 90, 0], "body": "static"},
+    "radio":      {"primitive": "cube", "pos": [146.2, 0.11, 252], "scale": [0.35, 0.22, 0.15], "material": {"color": [0.55, 0.12, 0.08], "roughness": 0.5}, "sound": {"clip": "sounds/test_music.flac", "range": 30, "volume": 0.5}, "ground": true}
+  }
+}

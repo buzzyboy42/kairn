@@ -1,0 +1,6 @@
+{
+  "entities": {
+    "tower": {"primitive": "cube", "pos": [420, 9, -310], "ground": true, "scale": [5, 18, 5], "material": {"color": [0.55, 0.53, 0.5], "roughness": 0.95}, "body": "static"},
+    "crates": {"primitive": "cube", "pos": [426, 0.5, -306], "ground": true, "material": {"color": [0.5, 0.35, 0.2]}, "body": {"type": "dynamic", "mass": 30}}
+  }
+}

@@ -1,0 +1,24 @@
+<rml>
+<!-- The director's overlay (engine/game/director.cpp, engine/ui/ui.cpp): letterbox bars, fades, subtitles and the
+     skip hint, drawn over every game document. The engine sets the bars' height, the fade's colour and the text. -->
+<head>
+<style>
+body { z-index: 1000; pointer-events: none; }
+#fade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0); }
+#bar_top, #bar_bottom { position: absolute; left: 0; right: 0; height: 0; background-color: #000; }
+#bar_top { top: 0; }
+#bar_bottom { bottom: 0; }
+#subtitle { position: absolute; left: 12%; right: 12%; bottom: 16%; text-align: center; font-size: 26dp;
+            color: #ffffff; font-effect: shadow(2dp 2dp #000000d0); }
+#subtitle .who { color: #f2c94c; font-weight: bold; }
+#hint { position: absolute; right: 3%; bottom: 3%; font-size: 15dp; color: #ffffff90; }
+</style>
+</head>
+<body>
+<div id="fade"></div>
+<div id="bar_top"></div>
+<div id="bar_bottom"></div>
+<div id="subtitle"></div>
+<div id="hint"></div>
+</body>
+</rml>

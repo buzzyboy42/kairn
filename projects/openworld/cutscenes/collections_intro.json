@@ -1,0 +1,27 @@
+{
+  "note": "Intro to 'Collections' (scripts/missions/collections.luau). Ray sends the player to collect from Marco on Mill Street.",
+  "length": 14,
+  "letterbox": true,
+  "actors": ["player", "collections_marco"],
+  "shots": [
+    {"at": 0, "note": "push in on the player", "track": "player",
+     "pos": [[1.7, 1.9, -4.6], [0.7, 1.7, -2.5]], "look_at": "player", "fov": 38, "ease": "out",
+     "focus": "player", "aperture": 2.8},
+    {"at": 4.2, "note": "Mill Street: Marco outside his house",
+     "pos": [[-66, 101, 78], [-69, 100.4, 81]], "target": [[-78.5, 99.4, 88], [-78.5, 99.4, 88]], "fov": [44, 36]},
+    {"at": 8.4, "note": "Marco, close, handheld", "pos": [[-75.2, 99.9, 87.2], [-75.6, 99.9, 87.6]],
+     "target": [[-78.5, 99.8, 88], [-78.5, 99.8, 88]], "fov": 40, "shake": 0.2, "ease": "linear",
+     "focus": "collections_marco", "aperture": 1.8},
+    {"at": 11.6, "note": "back on the player, over the shoulder", "track": "player",
+     "pos": [[1.1, 1.75, 2.9], [0.75, 1.7, 2.3]], "target": [0.2, 1.5, -12], "fov": 50}
+  ],
+  "events": [
+    {"at": 0, "fade": 1, "for": 0},
+    {"at": 0, "fade": "in", "for": 0.8},
+    {"at": 0.6, "say": "Marco on Mill Street owes me. He's had his warnings.", "who": "Ray", "for": 3.4},
+    {"at": 4.4, "say": "Go and collect. Use your hands.", "who": "Ray", "for": 3.6},
+    {"at": 8.6, "say": "And don't kill him. A dead man can't pay.", "who": "Ray", "for": 2.8},
+    {"at": 11.8, "say": "Bring it to me at the church.", "who": "Ray", "for": 1.8},
+    {"at": 13.4, "fade": "out", "for": 0.5}
+  ]
+}

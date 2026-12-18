@@ -1,0 +1,55 @@
+<rml>
+<head>
+	<title>HUD</title>
+	<link type="text/rcss" href="hud.rcss"/>
+</head>
+<body data-model="hud">
+	<div id="clock">
+		<span class="time">{{clock}}</span>
+		<span class="weather">{{weather}}</span>
+	</div>
+
+	<div id="minimap" data-if="map_size > 0">
+		<img id="map" src="#map" data-style-width="map_size + 'dp'" data-style-height="map_size + 'dp'"
+			data-style-left="map_left + 'dp'" data-style-top="map_top + 'dp'"/>
+		<div id="me" data-style-transform="'rotate(' + heading + 'deg)'"><div class="nose"></div><div class="dot"></div></div>
+		<div class="north">N</div>
+		<div id="blip" data-if="blip" data-class-edge="blip_edge"
+			data-style-left="(blip_left - 7) + 'dp'" data-style-top="(blip_top - 7) + 'dp'"></div>
+	</div>
+
+	<div id="vitals">
+		<div class="label">Health</div>
+		<div class="bar"><div class="fill" data-style-width="health + '%'" data-class-low="health < 30"></div></div>
+		<div class="bar armor" data-if="armor > 0"><div class="fill" data-style-width="armor + '%'"></div></div>
+	</div>
+
+	<div id="stars" data-if="stars > 0" data-class-flash="stars_flash">
+		<div class="star" data-class-on="stars >= 1"></div><div class="star" data-class-on="stars >= 2"></div><div class="star" data-class-on="stars >= 3"></div><div class="star" data-class-on="stars >= 4"></div><div class="star" data-class-on="stars >= 5"></div>
+	</div>
+
+	<div id="weapon" data-if="weapon != '' && !driving">
+		<div class="name">{{weapon}}</div>
+		<div class="ammo">{{ammo}}</div>
+		<div class="list" data-if="weapons != ''">{{weapons}}</div>
+	</div>
+
+	<div id="crosshair" data-if="aiming"><div class="h"></div><div class="v"></div></div>
+
+	<div id="objective" data-if="objective != ''">{{objective}}<span class="dist" data-if="target_dist != ''"> · {{target_dist}}</span></div>
+
+	<div id="big" data-if="big != '' || sub != ''">
+		<div class="big">{{big}}</div>
+		<div class="sub">{{sub}}</div>
+	</div>
+
+	<div id="prompt" data-if="prompt != ''"><span class="key">E</span>{{prompt}}</div>
+
+	<div id="speedo" data-if="driving">
+		<div class="speed">{{speed}}</div>
+		<div class="unit">km/h</div>
+		<div class="gear">{{gear}}</div>
+		<div class="rpm"><div class="fill" data-style-width="rpm + '%'" data-class-redline="rpm > 85"></div></div>
+	</div>
+</body>
+</rml>

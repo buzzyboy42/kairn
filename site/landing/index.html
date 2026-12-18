@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kairn — Open-world game engine</title>
+<meta name="description" content="Kairn is a C++ engine for realistic first- and third-person open-world games. Work with Claude to build, script and playtest a live scene.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22%2322241f%22%3E%0A%3Cpath%20fill%3D%22%23d25932%22%20d%3D%22M11%207Q11%204%2017%201.8Q20%201%2022%205T19%209L13%209Q10%209%2011%207%22%2F%3E%0A%3Cpath%20d%3D%22M5%2016Q6%2011%2012%2011L20%2011Q24%2011%2026%2015T23%2019L8%2019Q4%2019%205%2016M1%2026Q3%2021%209%2021H24Q29%2021%2031%2027Q32%2030%2027%2030H4Q0%2030%201%2026%22%2F%3E%0A%3C%2Fsvg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,60,400;1,60,400&amp;display=swap">
+<style>
+@font-face{font-family:BookFallback;src:local(Georgia),local("Times New Roman");size-adjust:88%}
+@font-face{font-family:BookFallback;font-style:italic;src:local("Georgia Italic"),local("Georgia-Italic"),local("Times New Roman Italic");size-adjust:88%}
+:root{--paper:#f9f7ef;--sand:#efede3;--ink:#22241f;--sub:#51534b;--gray:#686b60;--red:#943d20;--clay:#d25932;--line:1px solid #cbc9bc;--serif:Newsreader,BookFallback,Georgia,serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,h3,p,figure,dl,dd{margin:0}
+body{color:var(--ink);background:var(--paper);font:17px/1.55 "DM Sans",system-ui,sans-serif}
+a,button,pre,input{scroll-margin-block:100px 18px}
+a,button{color:inherit;text-decoration:none;transition:color .18s ease-in-out,background-color .18s ease-in-out,border-color .18s ease-in-out}
+button,input{font:inherit;color:inherit;background:none;border:0}
+button,summary{cursor:pointer}
+a:hover,summary:hover{color:var(--red)}
+:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+[tabindex="-1"]:focus{outline:none}
+.skip{position:fixed;z-index:5;top:-100px;background:var(--paper);padding:10px}
+.skip:focus{top:10px;left:12px}
+.wrap{width:min(86%,1300px);margin:auto}
+header{background:var(--paper);border-bottom:var(--line);position:sticky;top:0;z-index:3}
+.bar,.bar nav,.btn,.actions,.foot,.row,.pair,.weather{display:flex;align-items:center}
+.bar,.foot,.row{justify-content:space-between}
+.bar{height:86px;font-size:15px;font-weight:500}
+.bar nav{gap:clamp(24px,3vw,50px)}
+.logo svg{width:126px;display:block}
+.btn{border:1px solid var(--gray);padding:0 21px;min-height:50px;gap:17px;justify-content:center;border-radius:8px;font-weight:500;font-size:16px}
+.bar .btn{min-height:40px;font-size:15px;padding:0 16px;gap:12px}
+.btn:hover{background:var(--sand);border-color:var(--ink);color:var(--ink)}
+.primary,.weather [aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.primary:hover{background:var(--red);border-color:var(--red);color:var(--paper)}
+.arrow{width:18px;height:18px;transition:translate .15s ease-out;flex:none}
+a:hover .arrow{translate:3px}
+.down{rotate:90deg}
+a:hover .down{translate:0 3px}
+#menu,#topics{display:none}
+section{scroll-margin-top:86px}
+.hero{display:grid;align-items:center;grid-template-columns:50% 50%;padding-block:clamp(72px,7.7vw,128px) clamp(84px,9vw,150px)}
+.hero>svg{width:107%;margin-left:-3%;animation:appear .9s ease-in-out}
+.version,dt,.eyeline,.state,.group{font:500 13px/1.5 var(--mono);letter-spacing:.055em;text-transform:uppercase}
+.version,.state{display:flex;align-items:center;gap:11px;color:var(--sub)}
+.version:before,.state:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--clay)}
+h1,h2{font:400 clamp(43px,4.3vw,70px)/1.04 var(--serif);letter-spacing:-.025em;text-wrap:balance}
+.hero h1{font-size:min(6.15vw,93px);line-height:1.02;margin:34px 0 20px;letter-spacing:-.03em}
+.hero em{white-space:nowrap}
+.hero p{text-wrap:balance;max-width:min(92%,24em);font-size:clamp(18px,1.45vw,22px);line-height:1.5;letter-spacing:-.018em}
+p,dd{color:var(--sub)}
+.actions{gap:14px;margin-top:34px}
+.band{background:var(--sand)}
+.pair{justify-content:space-between;gap:7%;padding-block:clamp(80px,8vw,134px)}
+.pair>*{width:46.5%}
+.pair h2+p{margin-top:18px;max-width:32em}
+figure svg,.tiles{display:block;margin:auto;width:96%}
+.weather{width:max-content;border:1px solid var(--gray);margin:16px auto 0;border-radius:8px;padding:3px}
+.weather button{font-size:14px;font-weight:500;padding:7px 18px;border-radius:5px}
+.weather button[aria-pressed=false]:hover{color:var(--red);background:var(--paper)}
+.sun,.storm{transition:opacity .55s ease-in-out}
+.clear .sun{opacity:1}
+.clear .storm{opacity:0}
+dl{margin:28px 0 22px;border-top:var(--line)}
+dl div{display:grid;grid-template-columns:85px 1fr;gap:6px;padding:16px 0;border-bottom:var(--line)}
+dt{color:var(--red);padding-top:4px}
+dd{color:var(--ink)}
+.inline{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:16px;border-bottom:1px solid currentColor}
+#inside,.road{align-items:flex-start}
+#inside>div:first-child,.road>div:first-child{width:34%}
+#inside>div+div,.road>div+div{width:59%}
+.row{padding:19px 0;border-bottom:var(--line);gap:16px}
+.row:first-child{border-top:var(--line)}
+.row strong{display:block;font-weight:600;font-size:19px}
+.row small{display:block;font-size:16px;color:var(--sub);margin-top:3px}
+.row:hover strong{text-decoration:underline;text-underline-offset:4px}
+#architecture{border-top:var(--line)}
+#architecture>div{width:55%}
+#architecture>svg{width:35%;max-width:420px}
+#architecture p+p{margin:16px 0 26px}
+.road .row{justify-content:start}
+.state{min-width:90px}
+.state.done:before{background:var(--ink)}
+.road .inline{margin-top:27px}
+.foot{padding:42px 0;gap:24px;font-size:15px}
+.foot .logo svg{width:104px}
+.foot p{margin-right:auto}
+@keyframes appear{from{opacity:0}}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}}
+.enter{animation:enter .55s ease-out}
+#docs{display:grid;grid-template-columns:260px minmax(0,790px);gap:8%;justify-content:start}
+aside{position:sticky;top:87px;align-self:start;height:calc(100dvh - 87px);overflow:auto;padding:36px 14px 36px 6px}
+input{width:100%;border:1px solid var(--gray);border-radius:7px;padding:10px 12px;font-size:16px}
+input::placeholder{color:var(--gray)}
+.group,.eyeline{color:var(--red)}
+.group{margin:24px 0 7px 9px;font-size:12px}
+#toc a{display:block;padding:6px 9px;font-size:15px;border-radius:5px}
+#toc a:hover,[aria-current=page]{background:var(--sand);color:var(--red)}
+[aria-current=page]{font-weight:600}
+#reading{min-width:0;padding-block:68px;overflow-wrap:anywhere}
+.doc h1{margin:18px 0 12px}
+.sub{font-size:21px;line-height:1.4;padding-bottom:30px;border-bottom:var(--line)}
+.doc h2{font-size:34px;margin:44px 0 14px}
+.doc p,.doc li,.note{margin:14px 0;color:var(--ink);line-height:1.68}
+.doc ol,.doc ul{padding-left:1.25em}
+.doc b{font-weight:600}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:16px;margin:18px 0}
+td,th{padding:13px 0;vertical-align:top;border-bottom:var(--line)}
+td:first-child,th:first-child{padding-right:16px;width:32%}
+code,pre{font: .88em/1.6 var(--mono);background:var(--sand);border-radius:4px}
+code{padding:2px 4px}
+pre,.note{overflow:auto;padding:20px;margin:24px 0;border-radius:8px}
+pre code{padding:0;font-size:inherit}
+.note{background:var(--sand);border-left:3px solid var(--clay)}
+.k,.s{color:var(--red)}
+.c{color:var(--sub)}
+.pager{display:flex;justify-content:space-between;gap:18px;border-top:var(--line);margin-top:45px;padding-top:24px;font-weight:500;font-size:16px}
+.pager a:last-child{margin-left:auto;text-align:right}
+@media(max-width:1050px){
+.wrap{width:90%}
+.hero h1{font-size:6.45vw}
+.btn{padding:0 16px;gap:12px;font-size:15px}
+.actions{gap:10px}
+#docs{gap:4%;grid-template-columns:232px minmax(0,1fr)}
+}
+@media(max-width:830px){
+.bar{height:68px}
+.logo svg{width:104px}
+section{scroll-margin-top:68px}
+#menu,#topics{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 4px}
+#menu:after,#topics:after{content:"+";font-size:21px;font-weight:400}
+#menu[aria-expanded=true]:after,#topics[aria-expanded=true]:after{content:"−"}
+.bar nav,aside{display:none}
+#menu[aria-expanded=true]+nav,aside.open{display:flex;align-items:stretch;flex-direction:column;gap:0;position:fixed;inset:69px 0 auto;background:var(--paper);padding:10px 6% 24px;border-bottom:var(--line);overflow:auto;max-height:calc(100dvh - 69px)}
+.bar nav a{padding-block:12px}
+.bar .btn{margin-top:12px}
+#docs{display:block}
+#topics{font-size:15px}
+#menu{margin-left:auto}
+#topics{margin-left:18px}
+#reading{padding-block:40px}
+.hero,.pair{display:flex;flex-direction:column;align-items:stretch;gap:36px;max-width:610px;padding-block:66px}
+.hero h1{font-size:min(12.9vw,80px);margin:28px 0 16px}
+.hero p{max-width:100%}
+.hero>svg{width:95%;margin:-14px auto 0}
+.pair>*,#inside>div,#architecture>div,.road>div{width:100%!important}
+#architecture>svg,figure svg{width:90%}
+figure{order:2}
+.foot{flex-wrap:wrap}
+.foot p{order:3;width:100%}
+}
+@media(max-width:520px){
+.wrap{width:88%}
+.bar,.bar .btn,#topics{font-size:14px}
+.hero{padding-block:54px 42px;gap:42px}
+.hero>svg{width:104%;margin-left:-2%}
+.actions{margin-top:26px}
+.actions .btn{flex:1;padding:0 5px;min-height:47px;gap:8px;font-size:14px}
+.version{font-size:12px}
+dl div{display:block}
+dt{margin-bottom:6px}
+td,th{font-size:14px}
+td:first-child,th:first-child{width:35%;padding-right:10px}
+pre{font-size:13px;padding:14px}
+.state{min-width:72px}
+}
+@media(prefers-reduced-motion:reduce){
+*,*:before,*:after{animation:none!important;transition:none!important;translate:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><path id="arr" d="M2 9h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<header><div class="wrap bar">
+<a class="logo" href="#/" aria-label="Kairn home"><svg id="wordmark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 126 32" fill="#22241f">
+<path fill="#d25932" d="M11 7Q11 4 17 1.8Q20 1 22 5T19 9L13 9Q10 9 11 7"/>
+<path d="M5 16Q6 11 12 11L20 11Q24 11 26 15T23 19L8 19Q4 19 5 16M1 26Q3 21 9 21H24Q29 21 31 27Q32 30 27 30H4Q0 30 1 26"/>
+
+<path d="M40 4h4.6v11L54.5 4h5.6L50 15l10.5 13H55l-8-10-2.4 2.5V28H40Z
+M61 15c.5-3.6 3.7-5.8 8.1-5.8 5 0 7.8 2.2 7.8 7V28h-4.2v-2.3c-1.3 1.9-3.5 2.8-6 2.8-3.8 0-6.3-2.2-6.3-5.5 0-4.2 3.5-5.6 8.4-6.1l3.7-.4v-.6c0-2.2-1.3-3.2-3.6-3.2-2 0-3.3.9-3.7 2.7Zm11.5 4.5-3.2.4c-3 .4-4.5 1-4.5 2.8 0 1.5 1.2 2.4 3.1 2.4 2.6 0 4.6-1.7 4.6-4.3Z
+M80.3 9.7h4.4V28h-4.4ZM88.4 9.7h4.3v3.5c1-2.4 3.2-4.1 6.7-3.8v4.5c-4.2-.6-6.6 1.5-6.6 5.6V28h-4.4ZM102 9.7h4.3v2.6c1.2-2 3.3-3.1 6-3.1 4.2 0 6.6 2.8 6.6 7.1V28h-4.4V17c0-2.6-1.3-4-3.7-4-2.6 0-4.4 1.9-4.4 4.9V28H102Z" fill-rule="evenodd"/>
+<circle cx="82.5" cy="4.4" r="2.55"/></svg></a>
+<button id="menu" aria-controls="nav" aria-expanded="false">Menu</button>
+<nav id="nav" aria-label="Main">
+<a href="#how">How it works</a><a href="#inside">What’s inside</a><a href="#roadmap">Roadmap</a>
+<a class="btn" href="#/docs/start">Documentation <svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a>
+</nav>
+<button id="topics" aria-controls="sidebar" aria-expanded="false" hidden>Topics</button>
+</div></header>
+<main id="content" tabindex="-1">
+<div id="home">
+<section class="wrap hero">
+<div>
+<div class="version">v0.1 · In development</div>
+<h1>Open worlds,<br><em>by conversation.</em></h1>
+<p>Kairn is a C++ game engine that lets Claude shape terrain, write Luau scripts, and playtest your game as it runs.</p>
+<div class="actions"><a class="btn primary" href="#/docs/start">Read the docs <svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a><a class="btn" href="#inside">What’s inside <svg class="arrow down" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a></div>
+</div>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" fill="#22241f" role="img" aria-label="A stone cairn overlooks a winding river and pine-covered ridges beneath a red sun.">
+<defs>
+<pattern id="cut" width="6" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0h1v13H0M3 0h.6l.4 10-1 3"/></pattern>
+<pattern id="shade" width="5" height="15" patternUnits="userSpaceOnUse" patternTransform="rotate(48)"><path d="M0 0h3l-1 15H0M4 0h.6v13Z"/></pattern>
+<pattern id="fleck" width="17" height="19" patternUnits="userSpaceOnUse"><path d="m1 5 2-3-1 3m8 5 1-1v2m3 5 2-4-1 4M3 12h1v1H3"/></pattern>
+<filter id="etch" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".43" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter>
+<path id="fir" d="M0 0l-4 19 3-2-7 11 6-2-10 14 9-5-12 18 8-5-4 7 9-5-15 18 9-4-6 9 12-7-2 17h6V66l13 5-7-8 9 3L3 48l9 6-3-7 6 3L3 33l8 5-8-13 5 3-6-14 2 1Z"/>
+<g id="grove"><use href="#fir" transform="scale(.42 .65)"/><use href="#fir" transform="translate(7 12) scale(.42 .54)"/><use href="#fir" transform="translate(14 2) scale(.36 .68)"/><use href="#fir" transform="translate(21 19) scale(.32 .54)"/><use href="#fir" transform="translate(30 13) scale(.5 .7)"/></g>
+<g id="wood"><use href="#grove"/><use href="#grove" transform="translate(35 12) scale(.74)"/><use href="#grove" transform="translate(60 16) scale(.91 .8)"/><use href="#grove" transform="translate(92 20) scale(.64)"/></g>
+<path id="grass" d="M0 0q-2-15-13-25L-2-8l-4-22L1-5q0-20 9-33L3-8l13-16L5-5l17-9L5 0Z"/>
+</defs>
+<circle cx="210" cy="143" r="71" fill="#d25932"/>
+<g filter="url(#etch)">
+<path fill="#f9f7ef" d="M115 163l78-2-50 4m88-23 79-4-39 4 23 1-28 1m-137 32 88-2-18 2 36 1-86 2m93-82 47-2-29 4"/>
+<path d="M32 136l48-2 24 1 50-1-52 3m-36 6 60-1-19 2M235 123l16-2 64 1-34 1m-3-8 61-1-31 2M37 186l77-2-25 2m211-34 56-2-24 2"/>
+<path d="M61 89q10-2 17 4 4-9 17-12-13 7-16 16-8-7-18-8m38 16q8-4 14 0 4-7 15-7-10 3-14 10-9-4-15-3m1-41 9 3q4-6 12-6-9 4-11 9Z"/>
+<!-- Distant divide -->
+<path fill="#f9f7ef" stroke="#22241f" stroke-width="1.4" d="M13 246l39-23 10 1 36-28 14 8 14-6 40 17 32-22 9-1 29-29 12 8 8-3 21 20 14 1 50 36 76 39 65-65 23-12 10 3 17-14 16 17 28 20 14 1"/>
+<path fill="url(#cut)" d="m28 248 70-52-7 14-11 7-3 9-27 17m48-47 14 8 14-6-5 13-27 19 13-18m20-14 44 20 29 30-60-12-25-8 22-9m20 5 48-32 31-29-13 24-10 4-5 13-21 6-6 8m60-51 21 9 17 13 12 1 68 53-38-5-35-17-8-10-4 4-14-18-4 6-15-23m224 47 39-38-4 10-31 31m62-54 44 37-29-7 2 10-21-24"/>
+<path d="m52 229 47-34-10 12 1-4m7-7 15 6-2 5m13-7 4-3 29 14-27-10-5 6m65-6 17-10 30-30 14 10-13-5-9 18 3-14-20 21 4-1-16 16 5-10m29-10-6 16-9 7 10-15m10-23 22 21-8-12 20 17-16-25-7 1 9 13m9 6 16 15 4-5 24 13-15-13 27 14-42-27 4 9m236-6 14-14 15 15-12-5 5 11-9-11"/>
+<path fill="#f9f7ef" d="M6 240l64-10 39-10 30 9 78 26 22-14 25-14 17 2 24-10 60 13 151-15 68-7v144H6"/>
+<path fill="url(#cut)" d="M1 241l70-11 38-11 111 37 44-29 19 2 21-10 73 18 202-28-78 75-155 6-106-26-86 6Z"/>
+<path d="m11 244 39-10 48 20 17 1 57 24 60 12-104-13M147 259l60 12 102-26 55 27-124 6-15 6m229-24 84-40 47 1-58 20-20 1-46 31"/>
+<!-- River valley -->
+<path fill="#f9f7ef" d="M0 249l118 35 97 11 114-18 36 49-55 58-272 53Z"/>
+<path fill="url(#shade)" d="m9 263 47 8 71 15 64 8 51-4 77-13 25 24-123 1-47 4-78 22Z"/>
+<path d="M10 277l96 20 41 6 81 3-12 2-48 1 15 2-91 3-45-10m165-4 81-7 37-6v42l-71-3-34-7-34-2 1-2 71-6 14-4Z"/>
+<path d="m202 329 48-3-44-2-69-1 10-3-89-5 53 50-5-17 99-8 22-6-12-4-37-1Zm40 0-20 1q30 2 6 9l-69 10-6 6 41 4-6 12-50 24 47-8 124-26-72-11 50-9 12-9Z"/>
+<path fill="none" stroke="#22241f" d="m152 316 19-1m10-3h20m-3 9 29 2m-40 15 32-4-16-2m-54 11 29-3m4 14 26-4m-67 28 50-16"/>
+<use href="#wood" transform="translate(17 241) scale(.77 .82)"/><use href="#wood" transform="translate(102 273) scale(.68 .52)"/><use href="#wood" transform="translate(300 260) scale(-.6 .54)"/>
+<use href="#wood" transform="translate(17 296) scale(1.18 1.25)"/><use href="#wood" transform="translate(159 311) scale(-.7 .6)"/>
+<use href="#wood" transform="translate(585 240) scale(-1.1 1.4)"/><use href="#wood" transform="translate(500 284) scale(.71 1.3)"/>
+<path d="m21 329 97 13 25 9-30 8 39 6-21 6-71 24-10-40m431-36 105-28-8 38-44 31-37-14"/>
+<use href="#grove" transform="translate(31 329) scale(1.4 .95)"/><use href="#fir" transform="translate(48 222) scale(1 1.9)"/><use href="#fir" transform="translate(78 270) scale(.83 1.5)"/>
+<use href="#fir" transform="translate(549 196) scale(1 2)"/><use href="#fir" transform="translate(522 234) scale(.9 1.7)"/>
+<!-- Foreground ledge -->
+<path fill="#f9f7ef" stroke="#22241f" stroke-width="2" d="m47 425 61-20 54-18 17-12 46-1 49-17 79-13 83-20 62 10 39 21 46 12-26 34-93 35-131 18-125 7-97-15"/>
+<path fill="url(#cut)" d="m41 431 122-43 43 3 68-32 121-7 84-25 98 49-58 47-126 28-81 19-59-18-82 7-58-14 77-6 61-27-78 14-70 1-45 14 99-41Z"/>
+<path d="m87 421 94-29-12 2 13-8 37-5-20 10 43-14-23 13-41 9-28 14m33 16 91-22-38 16 67-10 16-13-12 16-65 19 15-7m33 28 51-39 36-10 37 4-33 3-33 22 5-8m9 24 61-38 42-14 27-42 58-5 39 13-35 8 20 4-45 10 5 7-54 13-56 23 30-24-32 6Z"/>
+<path fill="url(#shade)" d="m155 426 79-31 41-25 196-19-52 48-74-5-71 16 20-14m-75 49 38-10-8 10-38 9 40-4m51 16 29-25 27-7-10 18 58-27-21 26 22-9-13 13 81-16 66-41-2-41-99 28-25 35-32 1Z"/>
+<!-- Four stones -->
+<g fill="#f9f7ef" stroke="#22241f" stroke-width="2.7" stroke-linejoin="round">
+<path d="M265 342l13-24 30-36 40-6 94-7 28 11 47 48 2 21-30 17-60 10-112 1-47-10Z"/>
+<path d="m289 252 17-24 69-32 54 2 39 22 11 34-25 21-109 14-49-15Z"/>
+<path d="m315 171 20-25 57-16 30 4 41 25-3 25-28 17-48 10-60-14Z"/>
+<path d="m349 109 17-29 38-22 22 7 15 33-7 23-59 15-21-7Z"/>
+</g>
+<path fill="url(#fleck)" d="m264 350 46-67 148-8 55 61-9 19-181 21Zm25-99 20-22 103-32 57 31-108 55-62-9m19-96 19-30 83-13 39 28-87 42-46-11m26-70 14-41 38-21 25 29-57 44"/>
+<path fill="url(#cut)" d="m266 342 41-54 23 1-28 22 81-23-38 43 58-21 21 49-105 14-52-7m24-114 34-14 32 1-39 18 11-1 57-33 37-23 43 32-12 40-112 15-42-13m17-102 37-12 47-27 52 21-39 44-47 7-41-10m25-81 34-40 13-6-19 36 33-18 18 30-56 22-20-7Z"/>
+<path fill="url(#shade)" d="m269 349 38 6 92-39 23-35 37-7 55 56 1 21-50 14-146 13-47-11m21-103 46-4 63-31 15-30 41 17 19 37-29 23-104 14-46-15m26-83 84-39 8-19 46 27-6 24-38 18-38 9-54-16m30-69 41-20 28-40 16 39-13 19-54 11Z"/>
+<path d="m273 357 51 7 66-21 19-21 19-2 10-22 6 16 11-28 11-1 18 26 22 10 12 23-14 11 39-8-21 16-84 20-94-4-54 8 15-11-32-10m33-77 28 6 60-13-9 11 57-17-62 28 6-7-43 3m-47-37 52 14 48-14-5 9 34-24 9-36 12 23 7-14 23 16 1 19-23 21-111 12-43-13m26-82 57 4 46-24-18 2 24-30-5 20 27-6-2 19-25 19-52 11-59-14m21 21 34-9 36-3-31 15m-29-93 35-4 24-19 7-24 6 15 9 7-3 19-19 8-46 8Z"/>
+<path d="m277 334 29-45 35 1-30 5m8 3-15 32 4-16-23 23m54-24 25-13-7 22 2-16m29-14-13 40-18 6 20-16m-73-82 30-15 14 6-19-1m11-1 39-17-10 10-14 2m-8-74 26-12-18 20m-27 14 40-9-26 10m19-62 21-31 22-11-19 13"/>
+<path fill="#f9f7ef" d="m352 367 94-31-7 9 33-11-47 17 11-8m33-50 20 22-18-14m-107-24 85-28-35 16m-32-73 66-20-15 9m-42-57 30-12-12 8"/>
+<use href="#grass" transform="translate(229 378) scale(.8 1.3)"/><use href="#grass" transform="translate(247 375) scale(.7)"/><use href="#grass" transform="translate(526 356)"/><use href="#grass" transform="translate(146 411) scale(.9 1.3)"/><use href="#grass" transform="translate(123 408) scale(.57)"/>
+<path d="m49 412 65-22-36 15m55 24 48-13-29 12m-61 16 25-7-10 6m140 24 35-8-19 9m160-18 35-15-19 14m53-23 43-24-16 12m28-11 35-20-7 8"/>
+</g></svg>
+</section>
+<section id="how" class="band"><div class="wrap pair">
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 315" role="img" aria-label="A boathouse with lit windows on a mountain lake." fill="#22241f">
+<defs>
+<pattern id="lcut" width="6" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0h1v13H0M3 0h.6l.4 10-1 3"/></pattern>
+<filter id="letch" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".43" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter>
+<path id="lfir" d="M0 0l-4 19 3-2-7 11 6-2-10 14 9-5-12 18 8-5-4 7 9-5-15 18 9-4-6 9 12-7-2 17h6V66l13 5-7-8 9 3L3 48l9 6-3-7 6 3L3 33l8 5-8-13 5 3-6-14 2 1Z"/>
+<g id="lgrove"><use href="#lfir" transform="scale(.42 .65)"/><use href="#lfir" transform="translate(7 12) scale(.42 .54)"/><use href="#lfir" transform="translate(14 2) scale(.36 .68)"/><use href="#lfir" transform="translate(21 19) scale(.32 .54)"/><use href="#lfir" transform="translate(30 13) scale(.5 .7)"/></g>
+<g id="lwood"><use href="#lgrove"/><use href="#lgrove" transform="translate(35 12) scale(.74)"/><use href="#lgrove" transform="translate(60 16) scale(.91 .8)"/><use href="#lgrove" transform="translate(92 20) scale(.64)"/></g>
+<pattern id="rain" width="35" height="44" patternUnits="userSpaceOnUse"><path d="m7 6-6 12 7-10m14 13-10 21 10-17m12-21-2 6 3-5"/></pattern>
+<pattern id="slats" width="5" height="17" patternUnits="userSpaceOnUse"><path d="M1 0h2v17H0M4 0h.7v15Z"/></pattern>
+</defs>
+<g filter="url(#letch)">
+<circle class="sun" cx="332" cy="89" r="46" fill="#d25932" opacity="0"/>
+<g class="storm"><path fill="url(#lcut)" d="M57 69l48-8 23-16 38 5 27-15 39 6 23-15 36 2 15 16 41-3 16 14 59 3-81 11 17 6-173-2 33-9Z"/>
+<path d="m48 80 138-7-36 5m50-19 77-12-27 6 77-2-29 7m-3 22 131-9-68 10m-247 6 133-2-68 5"/></g>
+<path fill="#efede3" stroke="#22241f" stroke-width="1.5" d="m14 164 61-41 12 6 31-24 13 3 11-9 76 50 36-17 28 1 36-23 17 10 18-14 19 6 14-6 49 33 31 10"/>
+<path fill="url(#lcut)" d="m18 164 58-40-18 27 63-44-17 34 36-40 88 58 87-48 20 11 17-14 74 44 23 33-328 3Z"/>
+<use href="#lwood" transform="translate(24 117) scale(1.2 1.5)"/><use href="#lwood" transform="translate(164 148) scale(1.5 .84)"/><use href="#lwood" transform="translate(452 112) scale(-1.2 1.5)"/>
+<path d="M6 192l65-15 91 7 134-2 169 5-84 11-180-4 33 5-215-2 98-3Z"/>
+<use href="#lfir" transform="translate(390 84) scale(1.15 1.4)"/><use href="#lfir" transform="translate(85 72) scale(1.1 1.8)"/>
+<path d="m30 208 105-5 207 2 9 3-158-1 38 7-164 3 31-5m203 6 119-6 42 4-72 1 35 4m-409 9 97-2-55 4 41 2m236 8 79-3-21 4m-283 11 41-3-12 4m146 7 87-6-28 5m-236 16 79-4-35 5m92 9 77-4-22 4"/>
+<path fill="#efede3" stroke="#22241f" stroke-width="3" d="m126 155 56-49 112 7 41 48-2 61-99 13-108-11Z"/>
+<path fill="url(#slats)" d="m128 159 54-47 54 52-1 68-107-9Z"/>
+<path d="m108 163 71-65 121 8 51 60-14 1-3 55-101 14 1-64-53-57-62 50m25-4 66 4v62l-66-6Z"/>
+<path fill="#efede3" d="m188 107 106 5 39 47-42-44m-59 49 103-4-91 9m6 6 6 49-4-1m54-51 4 44-4 2m-135-55 2 65-3-1m28-64 2 67-3-1"/>
+<path fill="#d25932" d="M266 179h24v24h-24m48-26h11v19h-11m-141-62h16v14h-16"/>
+<path stroke="#22241f" stroke-width="3" d="M278 178v26m-14-13h28m19-6h16"/>
+<path d="m105 219 130 12 142-19 5 9-144 21-131-15m12 0v13h6v-14m103 8v20h10v-24m127-12v15h6v-18m-227 29 72 3-42 4m73-5 86-9-30 7 19 1-77 7 49 5-66 5 32 4-71-1 39-6-38-6 46 2Z"/>
+<path fill="#d25932" d="m259 243 39-5-19 5 9 3-28 2m12 8 19-2-10 4m-25 12 24-2-14 4"/>
+<path class="storm" fill="url(#rain)" d="M46 71l340-18 62 58-61 124-274 36-94-48Z"/>
+</g></svg>
+<div class="weather" role="group" aria-label="Weather in illustration">
+<button aria-pressed="false">Clear</button><button aria-pressed="true">Storm</button>
+</div></figure>
+<div>
+<h2>How it works</h2>
+<p>Claude connects to Kairn through MCP, a protocol for AI tools. It can inspect rendered frames, edit the scene, and test the result in the running game.</p>
+<dl aria-label="Example exchange">
+<div><dt>You</dt><dd>Roll a storm over the lake. Does the radio sound muffled inside the boathouse?</dd></div>
+<div><dt>Claude</dt><dd>The storm has rolled in. Kairn reports 71% occlusion inside the boathouse, so the radio sounds muffled under the rain.</dd></div>
+</dl>
+<a class="inline" href="#/docs/claude">Explore the eight tools <svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a>
+</div></div></section>
+<section id="inside" class="wrap pair">
+<div><h2>What’s inside</h2><p>Systems for realistic first- and third-person games, from the ground underfoot to the weather overhead.</p></div>
+<div>
+<a class="row" href="#/docs/world"><span><strong>Open worlds</strong><small>Stream terrain, roads, buildings, and forests around the camera.</small></span><svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a>
+<a class="row" href="#/docs/rendering"><span><strong>Rendering and lighting</strong><small>Set the time of day and watch clouds cast shadows.</small></span><svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a>
+<a class="row" href="#/docs/characters"><span><strong>Characters and animation</strong><small>Blend movements and keep feet planted on uneven ground.</small></span><svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a>
+<a class="row" href="#/docs/ai"><span><strong>AI and crowds</strong><small>Give residents daily routines and let them react to sounds.</small></span><svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a>
+<a class="row" href="#/docs/vehicles"><span><strong>Vehicles and traffic</strong><small>Drive through traffic that follows lanes and yields at junctions.</small></span><svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a>
+<a class="row" href="#/docs/physics"><span><strong>Physics and water</strong><small>Simulate waves, buoyancy, and swimming.</small></span><svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a>
+<a class="row" href="#/docs/audio"><span><strong>Spatial audio</strong><small>Hear footsteps change with the surface underfoot.</small></span><svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a>
+<a class="row" href="#/docs/multiplayer"><span><strong>Multiplayer</strong><small>Host a shared world or join one over UDP.</small></span><svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a>
+</div></section>
+<section id="architecture" class="wrap pair">
+<div><h2>Built to be replaced</h2>
+<p>Each subsystem has its own interface. Only the physics file includes Jolt, and only the navigation file includes Recast. You can swap either library without changing the rest of the engine.</p>
+<p>Other libraries follow the same pattern, including flecs for entities, Slang for shaders, and ENet for multiplayer.</p>
+<a class="inline" href="#/docs/architecture">Read about the architecture <svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a></div>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" fill="#22241f" role="img" aria-label="Three separate layers of a landscape with pines above a winding trail.">
+<defs>
+<pattern id="tcut" width="6" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0h1v13H0M3 0h.6l.4 10-1 3"/></pattern>
+<filter id="tetch" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".43" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter>
+<path id="tfir" d="M0 0l-4 19 3-2-7 11 6-2-10 14 9-5-12 18 8-5-4 7 9-5-15 18 9-4-6 9 12-7-2 17h6V66l13 5-7-8 9 3L3 48l9 6-3-7 6 3L3 33l8 5-8-13 5 3-6-14 2 1Z"/>
+<g id="tgrove"><use href="#tfir" transform="scale(.42 .65)"/><use href="#tfir" transform="translate(7 12) scale(.42 .54)"/><use href="#tfir" transform="translate(14 2) scale(.36 .68)"/><use href="#tfir" transform="translate(21 19) scale(.32 .54)"/><use href="#tfir" transform="translate(30 13) scale(.5 .7)"/></g>
+<path id="tile" fill="#f9f7ef" stroke="#22241f" stroke-linejoin="round" stroke-width="2" d="M20 129 168 66l168 57v12l-147 69-169-62Z"/>
+<path id="edge" d="m20 129 169 63 147-69v13l-147 69-169-63Z"/>
+</defs>
+<g filter="url(#tetch)">
+<use href="#tile" y="75"/><use href="#edge" y="75"/>
+<path fill="url(#tcut)" d="m22 204 144-63 170 57-147 70Z"/>
+<use href="#tile" y="36"/><use href="#edge" y="36" fill="#d25932"/>
+<path fill="#d25932" d="m69 184 109-44 55 11 39 2-17 11-69-14-90 44Z"/>
+<use href="#tile"/><use href="#edge"/>
+<path fill="url(#tcut)" d="M20 129l81-39 22-32 17 11 33-28 22 24 14-3 50 33 76 28-147 68Z"/>
+<path d="m20 129 81-40 21-33 17 11 33-28 36 41-35-32-13 35-17-5-24 20 9-23-5-11-19 29m89-21 16-11 50 33-46-23 12 21m-90 58 61 7-30 7m53-35 29 3-43 9"/>
+<path fill="#f9f7ef" d="M123 166q114-20 61-41-38-15 15-33-38 17-1 30 58 25-45 55Z"/>
+<use href="#tgrove" transform="translate(79 72) scale(1.3 .99)"/><use href="#tfir" transform="translate(136 59) scale(.72 1)"/><use href="#tgrove" transform="translate(244 69) scale(.95 .84)"/>
+</g></svg>
+</section>
+<section id="roadmap" class="band"><div class="wrap pair road">
+<div><h2>Roadmap</h2><p>Version 0.1 is in development. There’s no public download yet.</p></div>
+<div>
+<div class="row"><span class="state done">Done</span><div><strong>macOS · Metal</strong><small>Build and package signed apps on Apple silicon.</small></div></div>
+<div class="row"><span class="state">Next</span><div><strong>Windows · D3D12</strong><small>A graphics backend and packaging for Windows 10 and 11.</small></div></div>
+<a href="#/docs/platforms" class="inline">See all milestones <svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a>
+</div></div></section>
+</div>
+<div id="docs" class="wrap" hidden>
+<aside id="sidebar">
+<input type="search" aria-label="Search documentation" placeholder="Search the docs" autocomplete="off">
+<nav id="toc" aria-label="Documentation"></nav>
+<p id="empty" role="status" hidden>No matching topics.</p>
+</aside>
+<div id="reading">
+<div class="eyeline">Documentation · v0.1</div>
+<article class="doc" data-id="start" data-group="Start here" data-title="Getting started">
+<h1>Getting started</h1>
+<p class="sub">These steps assume you have the engine source. There’s no public download yet.</p>
+<h2>Requirements</h2>
+<ul><li>A Mac with Apple silicon and macOS 14 or later. Hardware ray tracing is used where the GPU has it, with software and screen-space paths elsewhere.</li>
+<li>Xcode command line tools. <code>tools/bootstrap.sh</code> installs CMake and Ninja into the repo and fetches pinned third-party sources; no Homebrew needed.</li></ul>
+<h2>Build and run</h2>
+<pre tabindex="0"><code>tools/bootstrap.sh        <span class="c"># once: build tools + pinned dependencies</span>
+tools/build.sh            <span class="c"># configure + build → build/kairn</span>
+tools/run.sh              <span class="c"># run projects/sandbox; MCP on http://127.0.0.1:7777/mcp</span>
+tools/run.sh projects/openworld   <span class="c"># the open-world test project</span></code></pre>
+<p>Engine flags: <code>--project dir</code>, <code>--port N</code> (MCP port), <code>--width</code> / <code>--height</code>, <code>--no-cook</code>, <code>--cook</code> (prebuild and quit), <code>--host [port]</code> and <code>--join address[:port]</code>.</p>
+<h2>Controls</h2>
+<table><tr><th>Action</th><th>Keyboard and mouse</th></tr>
+<tr><td>Walk, look, jump, sprint</td><td>WASD, mouse, Space, Shift</td></tr>
+<tr><td>Aim and fire, reload</td><td>Right mouse, left mouse, R</td></tr>
+<tr><td>Switch weapon</td><td>Mouse wheel or number keys</td></tr>
+<tr><td>Get in or out of a car</td><td>E (then W/S throttle and brake, A/D steer, Space handbrake)</td></tr>
+<tr><td>First / third person</td><td>V</td></tr>
+<tr><td>Fly camera, editor, menu</td><td>F1, Tab, Esc</td></tr></table>
+<p>A gamepad works too. Click the window to capture the mouse; Esc releases it.</p>
+<h2>A project</h2>
+<pre tabindex="0"><code>projects/mygame/
+  project.json          <span class="c"># name, title, version, main script, scene, render settings, input</span>
+  world/scene.json      <span class="c"># entities, environment, terrain, roads, streaming</span>
+  world/cells/*.json    <span class="c"># streamed cells of a large world</span>
+  scripts/main.luau     <span class="c"># game logic</span>
+  ai/brains, ai/actions <span class="c"># NPC behaviour</span>
+  anims/*.json          <span class="c"># animation graphs</span>
+  cutscenes/*.json      <span class="c"># cutscenes</span>
+  ui/*.rml, ui/*.rcss   <span class="c"># HUD and menus</span>
+  assets/, sounds/      <span class="c"># models (.glb .gltf .fbx .obj), textures, audio</span></code></pre>
+<pre tabindex="0"><code>{
+  <span class="n">"name"</span>: <span class="s">"openworld"</span>,
+  <span class="n">"title"</span>: <span class="s">"Open World"</span>,
+  <span class="n">"version"</span>: <span class="s">"0.12"</span>,
+  <span class="n">"main"</span>: <span class="s">"scripts/main.luau"</span>,
+  <span class="n">"scene"</span>: <span class="s">"world/scene.json"</span>,
+  <span class="n">"render"</span>: {<span class="n">"scale"</span>: 0.67, <span class="n">"textureBudget"</span>: 64}
+}</code></pre>
+<div class="note">Everything in a project is a text file the engine watches. Save one and the running game reloads it; <code>status</code> shows what reloaded and any errors.</div>
+</article>
+
+<article class="doc" data-id="claude" data-group="Start here" data-title="Working with Claude">
+<h1>Working with Claude</h1>
+<p class="sub">The engine runs an MCP server; Claude Code connects to it and works in the live game.</p>
+<h2>Connecting</h2>
+<p>Start the engine, then open Claude Code in the repo. <code>.mcp.json</code> registers the <code>kairn</code> server at <code>http://127.0.0.1:7777/mcp</code>; approve it when asked. The server is only up while the engine runs. From a shell, <code>tools/mcp_call.py &lt;tool&gt; '&lt;json&gt;'</code> calls the same tools (<code>--image shot.jpg</code> saves a screenshot, <code>--port N</code> picks another copy).</p>
+<h2>The eight tools</h2>
+<table>
+<tr><th>Tool</th><th>What it does</th></tr>
+<tr><td><code>status</code></td><td>Frame timing and hitches, GPU, draws, streaming, physics, GI, weather, water, audio, UI, AI, traffic, combat, network, script and shader errors, in a few terse lines.</td></tr>
+<tr><td><code>look</code></td><td>A JPEG from any camera, rendered off-screen. Debug views: albedo, normals, material, lighting, shadows, lod, wireframe, gi, reflections. <code>profile: true</code> adds GPU ms per pass; <code>cutscene</code> makes a storyboard sheet.</td></tr>
+<tr><td><code>query</code></td><td>Find entities by name glob, distance or component. One exact name returns all its props.</td></tr>
+<tr><td><code>edit</code></td><td>Atomic batches of <code>set</code>, <code>spawn</code>, <code>destroy</code>, <code>copy</code>, <code>env</code>, <code>terrain</code>, <code>roads</code>, <code>streaming</code>. Saved to the file each entity lives in; <code>undo</code> / <code>redo</code>; <code>live: true</code> for unsaved tests.</td></tr>
+<tr><td><code>play</code></td><td>Runs the game with scripted input and returns sampled positions, jumps, impacts and script output. <code>pause</code> holds the game for step-by-step checks.</td></tr>
+<tr><td><code>run</code></td><td>Runs Luau in the engine; bare expressions return their value.</td></tr>
+<tr><td><code>logs</code></td><td>Recent log lines by level, time or text.</td></tr>
+<tr><td><code>docs</code></td><td>The engine's own reference pages, the long form of this site.</td></tr>
+</table>
+<h2>Examples</h2>
+<pre tabindex="0"><code><span class="k">edit</span> {"ops": [{"op": "spawn", "name": "crate_1",
+  "props": {"model": "assets/crate.glb", "pos": [-12, 99, 3], "body": "dynamic"}}]}
+
+<span class="k">look</span> {"camera": {"pos": [30, 118, 60], "target": [0, 100, -10]}, "view": "gi"}
+
+<span class="k">play</span> {"reset": true, "input": [{"for": 2, "move_y": 1}, {"jump": 1}]}
+
+<span class="k">run</span>  {"code": "vehicle.state('player_car')"}</code></pre>
+<h2>Habits that work</h2>
+<ul><li>Check <code>status</code> after every change; it lists new warnings and errors.</li>
+<li>Check heights with <code>terrain.height(x, z)</code> before placing a camera or an entity.</li>
+<li>Pause with <code>play {"pause": true}</code> before filming animation, so the pose holds still.</li>
+<li>Mute (<code>audio.settings({mute = true})</code>) before audio tests; captures still record.</li>
+<li>A person may be editing in the same world: <code>status</code> says <code>editor: on</code>, and undo is shared.</li></ul>
+</article>
+
+<article class="doc" data-id="scene" data-group="Building a game" data-title="Scenes and props">
+<h1>Scenes and props</h1>
+<p class="sub">One entity format, used by scene files, scripts and MCP alike.</p>
+<p>Entities have unique flat names and a set of props. Unknown fields are errors that list the valid ones. In a scene file each entity is the whole truth: omitted props fall back to defaults. +Y is up and the default camera looks toward −Z.</p>
+<pre tabindex="0"><code>{
+  <span class="n">"player"</span>: {<span class="n">"model"</span>: <span class="s">"assets/mannequin.glb"</span>, <span class="n">"pos"</span>: [0, 98.4, 8],
+             <span class="n">"character"</span>: {<span class="n">"player"</span>: true}, <span class="n">"animation"</span>: <span class="s">"anims/humanoid.json"</span>,
+             <span class="n">"weapon"</span>: <span class="s">"pistol"</span>, <span class="n">"health"</span>: 100},
+  <span class="n">"camera"</span>: {<span class="n">"camera"</span>: {<span class="n">"follow"</span>: <span class="s">"player"</span>, <span class="n">"mode"</span>: <span class="s">"third"</span>}}
+}</code></pre>
+<h2>Props</h2>
+<table>
+<tr><th>Prop</th><th>Meaning</th></tr>
+<tr><td><code>pos</code>, <code>rot</code>, <code>scale</code></td><td>Metres; degrees as [pitch, yaw, roll]; number or [x, y, z].</td></tr>
+<tr><td><code>primitive</code>, <code>model</code>, <code>building</code></td><td>Cube, sphere or plane; a .glb/.gltf/.fbx/.obj model (LODs made automatically); a generated building.</td></tr>
+<tr><td><code>material</code></td><td>color, metallic, roughness, emissive (tints a model's own materials).</td></tr>
+<tr><td><code>camera</code></td><td>fov, follow, mode (third / first), distance, height, aperture, focus.</td></tr>
+<tr><td><code>body</code></td><td>static, dynamic or kinematic rigid body, with shape, mass, friction.</td></tr>
+<tr><td><code>character</code></td><td>A walking controller: height, radius, speeds, jump, player.</td></tr>
+<tr><td><code>animation</code>, <code>ragdoll</code>, <code>attach</code></td><td>A clip, locomotion or a graph file; how it goes limp; ride on another entity or joint.</td></tr>
+<tr><td><code>health</code>, <code>weapon</code>, <code>pickup</code></td><td>Hit points and armor; weapons carried; things to collect.</td></tr>
+<tr><td><code>brain</code>, <code>population</code>, <code>traffic</code></td><td>AI for one character; a crowd of pedestrians; AI cars on the roads.</td></tr>
+<tr><td><code>vehicle</code>, <code>water</code>, <code>sound</code></td><td>A drivable car; a lake or ocean; a sound source or ambience zone.</td></tr>
+</table>
+<h2>Environment</h2>
+<p>The <code>env</code> section holds time of day, sun, sky, fog, exposure and weather. Scripts change it with <code>render.env({time = 18.5, weather = "storm"})</code>; weather presets blend from one to the next over <code>weather_transition</code> seconds.</p>
+<h2>Light units</h2>
+<p>Lighting is physical: the sun is about 100,000 lux, exposure adapts like an eye, and <code>emissive</code> is in the same units, so a lit window reads correctly at noon and at night.</p>
+</article>
+
+<article class="doc" data-id="scripting" data-group="Building a game" data-title="Scripting (Luau)">
+<h1>Scripting with Luau</h1>
+<p class="sub">Game logic in typed Lua, hot-reloaded on save.</p>
+<p>A project's entry point is <code>scripts/main.luau</code>. It runs after the scene loads; split a game with <code>require("scripts/police")</code>. Put layout in scene files and behaviour in scripts.</p>
+<h2>Lifecycle</h2>
+<table>
+<tr><th>Global function</th><th>Called</th></tr>
+<tr><td><code>update(dt)</code></td><td>Every step, before physics (250 ms budget; an error pauses it until the next reload).</td></tr>
+<tr><td><code>on_contact(a, b, speed)</code></td><td>Two bodies hit faster than 0.5 m/s.</td></tr>
+<tr><td><code>on_combat(ev)</code></td><td>fire, reload, damage, death, pickup, switch.</td></tr>
+<tr><td><code>on_ragdoll(ev)</code></td><td>start, stagger, recover, get_up.</td></tr>
+<tr><td><code>on_cutscene(ev)</code></td><td>A cutscene starts or ends.</td></tr>
+<tr><td><code>on_net(ev)</code></td><td>joined, left, disconnected, error.</td></tr>
+<tr><td><code>on_save()</code> / <code>on_load(t)</code></td><td>Write and restore the script's own state in a save.</td></tr>
+</table>
+<pre tabindex="0"><code><span class="k">function</span> update(dt)
+    <span class="k">local</span> m = world.get(<span class="s">"monkey"</span>)
+    world.set(<span class="s">"monkey"</span>, { rot = { 0, m.rot[2] + 30 * dt, 0 } })
+<span class="k">end</span></code></pre>
+<h2>Libraries</h2>
+<table>
+<tr><th>Library</th><th>Highlights</th></tr>
+<tr><td><code>world</code></td><td>spawn, set, get, destroy, list, pos</td></tr>
+<tr><td><code>render</code>, <code>terrain</code>, <code>water</code></td><td>env, settings, textures; height, normal; surface</td></tr>
+<tr><td><code>input</code>, <code>physics</code>, <code>character</code></td><td>value, down, pressed, bind; raycast, impulse, velocity; control, state</td></tr>
+<tr><td><code>anim</code>, <code>ragdoll</code></td><td>play, state, set, trigger, joint, look_at; start, stop, impulse, state</td></tr>
+<tr><td><code>combat</code></td><td>fire, aim, reload, switch, give, damage, revive, state, define</td></tr>
+<tr><td><code>vehicle</code></td><td>state, drive, enter, exit, pursue, road_spot</td></tr>
+<tr><td><code>nav</code>, <code>ai</code></td><td>move_to, path, random_point; state, nearby, noise, heard, routine</td></tr>
+<tr><td><code>camera</code>, <code>cutscene</code></td><td>shake, shot, fade, letterbox; play, stop, say</td></tr>
+<tr><td><code>ui</code>, <code>audio</code></td><td>model, open, on, element, map; play, music, bus, settings, capture</td></tr>
+<tr><td><code>save</code>, <code>net</code>, <code>engine</code></td><td>write, load, list; host, join, leave, player, role; time, pause, quit</td></tr>
+</table>
+<p>Every function's signature and return values are in the engine's <code>docs</code> topic "scripting".</p>
+</article>
+
+<article class="doc" data-id="world" data-group="Systems" data-title="Open worlds">
+<h1>Open worlds</h1>
+<p class="sub">Terrain, roads, buildings, scatter, cells and far proxies.</p>
+<h2>Terrain</h2>
+<p>A heightfield from noise or a heightmap, drawn with a level-of-detail quadtree and procedural materials (grass, dirt, rock by slope and height) and given physics collision. <code>ground: true</code> on an entity sits it on the terrain.</p>
+<h2>Roads</h2>
+<p>Splines that flatten and carve the terrain under them, with lanes and junctions that AI traffic follows. Draw them in the editor or with the <code>roads</code> edit op.</p>
+<h2>Buildings and scatter</h2>
+<p>The <code>building</code> prop generates storeys, windows and doors; windows light up at night. Scatter rules place trees and rocks by slope, height and distance from roads, drawn instanced.</p>
+<h2>Cells and streaming</h2>
+<p>A large world is split into cell files that load and unload around the camera on worker threads. MCP edits land in the cell an entity lives in, even when that cell is not loaded. Far away, merged HLOD proxies stand in for whole forests and towns, so the horizon is never empty.</p>
+</article>
+
+<article class="doc" data-id="rendering" data-group="Systems" data-title="Rendering and lighting">
+<h1>Rendering and lighting</h1>
+<p class="sub">A reverse-Z PBR renderer on a thin RHI, with physical light.</p>
+<ul>
+<li><b>Sky and sun:</b> physically based atmosphere, time of day with sun, moon and stars, cascaded shadows, HDR with eye-like exposure, bloom and AgX tonemapping.</li>
+<li><b>Global illumination:</b> DDGI probes around the camera trace rays, with hardware ray tracing where available and a software fallback, so sunlit walls tint the street and roofs darken what is under them.</li>
+<li><b>Reflections:</b> ray traced, including off-screen objects, or screen-space as a fallback.</li>
+<li><b>Weather:</b> volumetric clouds that drift and cast shadows, volumetric fog with sun shafts, rain that wets and darkens surfaces.</li>
+<li><b>Lens:</b> depth of field from a camera's aperture and focus (autofocus or an entity), and per-pixel motion blur, each under 1 ms at 1080p.</li>
+<li><b>Upscaling:</b> built-in TAAU or MetalFX, with a render scale per project.</li>
+</ul>
+<pre tabindex="0"><code>render.settings({ gi = <span class="s">"auto"</span>, reflections = <span class="s">"auto"</span>, clouds = <span class="s">"on"</span>, volumetricFog = <span class="s">"on"</span> })
+render.env({ weather = <span class="s">"storm"</span>, weather_transition = 0 })</code></pre>
+<p>Shaders are Slang, compiled at runtime and hot-reloaded on save. Debug views and a per-pass GPU profile come from <code>look</code>.</p>
+</article>
+
+<article class="doc" data-id="characters" data-group="Systems" data-title="Characters and animation">
+<h1>Characters and animation</h1>
+<p class="sub">Skinning, graphs, IK and ragdolls that act like bodies.</p>
+<h2>Animation</h2>
+<p>Rigged glTF characters animate on the GPU. <code>"animation": "locomotion"</code> blends idle, walk and run by speed; a graph file adds states, transitions, blend spaces, masked and additive layers and root motion, driven by <code>anim.set</code> and <code>anim.trigger</code>. Aiming characters strafe, backpedal, turn on the spot and reload with a visible magazine swap.</p>
+<h2>IK</h2>
+<p>Feet stay on slopes and steps, pistols are held two-handed and rifles shouldered with the off hand on the handguard, and heads turn toward things with <code>anim.look_at</code>.</p>
+<h2>Ragdolls</h2>
+<p>The body is fitted to the skeleton and mesh automatically. A hit character tenses and braces, then goes slack; a light knock makes it stagger and catch itself; it gets up with clips from its back or front, and it floats in water.</p>
+<pre tabindex="0"><code>ragdoll.start(<span class="s">"player"</span>, { impulse = { 0, 0, 200 } })
+ragdoll.start(<span class="s">"player"</span>, { stagger = <span class="k">true</span>, velocity = { 0, 0, 2 } })</code></pre>
+</article>
+
+<article class="doc" data-id="ai" data-group="Systems" data-title="AI and crowds">
+<h1>AI and crowds</h1>
+<p class="sub">Brains made of scored actions, a streamed navmesh, and towns that live on a schedule.</p>
+<h2>Brains and actions</h2>
+<p>A <code>brain</code> prop names <code>ai/brains/&lt;type&gt;.luau</code>, which lists actions. Every 0.25 s each NPC scores its actions and switches when one beats the current by 0.1. Files hot-reload.</p>
+<pre tabindex="0"><code><span class="c">-- ai/actions/rest.luau</span>
+<span class="k">return</span> {
+    score  = <span class="k">function</span>(npc) <span class="k">return</span> npc.last == <span class="s">"wander"</span> <span class="k">and</span> 0.5 <span class="k">or</span> 0.05 <span class="k">end</span>,
+    start  = <span class="k">function</span>(npc) npc.memory.rest_for = 2 + math.random() * 4 <span class="k">end</span>,
+    update = <span class="k">function</span>(npc, dt)
+        <span class="k">if</span> npc.time &gt; npc.memory.rest_for <span class="k">then return</span> <span class="s">"done"</span> <span class="k">end</span>
+        <span class="k">return</span> <span class="s">"running"</span>
+    <span class="k">end</span>,
+}</code></pre>
+<h2>Navigation and senses</h2>
+<p>A Recast navmesh is built around the camera from the physics collision, and DetourCrowd steers agents around each other and the player. NPCs hear gunshots, deaths and script noises (<code>ai.noise</code>).</p>
+<h2>Populations</h2>
+<p>The <code>population</code> prop fills a town. With <code>routine</code>, residents keep daily schedules between homes and workplaces. Near the camera they are full characters; further away they are simplified (no physics, cheaper brains) or virtual (no entity at all). The test world holds 160 residents and 40 cars for the CPU 40 people and 14 cars used to cost.</p>
+</article>
+
+<article class="doc" data-id="vehicles" data-group="Systems" data-title="Vehicles and traffic">
+<h1>Vehicles and traffic</h1>
+<p class="sub">Jolt cars, lane-following traffic and police pursuits.</p>
+<p>Any model with wheel joints and a <code>vehicle</code> prop becomes a drivable car with four seats. The <code>traffic</code> prop keeps AI cars on the roads: they follow lanes built from the road splines, give way at junctions and stop for cars and people. Beyond 70 m they are simplified.</p>
+<pre tabindex="0"><code>vehicle.enter(<span class="s">"player"</span>, <span class="s">"player_car"</span>, 0)
+vehicle.drive(<span class="s">"player_car"</span>, { throttle = 1, steer = -0.3 })
+vehicle.pursue(<span class="s">"police_car_1"</span>, <span class="s">"player"</span>, { style = <span class="s">"ram"</span> })
+vehicle.state(<span class="s">"police_car_1"</span>)  <span class="c">--&gt; speed, rpm, gear, driver, ai, flooded</span></code></pre>
+<p>Pursuers chase by road, then straight at the target: ramming, cutting in front or following. Officers get out to fight.</p>
+</article>
+
+<article class="doc" data-id="combat" data-group="Systems" data-title="Combat and missions">
+<h1>Combat and missions</h1>
+<p class="sub">Weapons, damage, police and a mission framework.</p>
+<h2>Combat</h2>
+<p>Characters carry several weapons (pistol, smg, rifle, shotgun, fists, bat, or your own with <code>combat.define</code>). Shots are hitscan and know which bone they hit; the dead fall as ragdolls and drop their guns. Pickups give weapons, ammo, health and armor.</p>
+<pre tabindex="0"><code>world.set(<span class="s">"player"</span>, { weapon = { type = <span class="s">"rifle"</span>, ammo = 90 } })
+combat.fire(<span class="s">"player"</span>, <span class="s">"target_1"</span>)   <span class="c">--&gt; {fired, hits = {{name, part, damage, killed}}}</span>
+combat.damage(<span class="s">"player"</span>, 30, { by = <span class="s">"gang_2"</span> })</code></pre>
+<h2>Game rules</h2>
+<p>Rules live in project Luau, not the engine. The test world has a wanted level: pedestrians flee or cower, a gang fights back, police arrest at one star and shoot from two.</p>
+<h2>Missions</h2>
+<p>A mission file has start markers, an intro cutscene, steps with objectives, fail reasons and checkpoints with retry. <code>game.mission.start("tail")</code> starts one; <code>game.mission.status()</code> reports the step and variables.</p>
+</article>
+
+<article class="doc" data-id="physics" data-group="Systems" data-title="Physics and water">
+<h1>Physics and water</h1>
+<p class="sub">Jolt rigid bodies and characters, and water that things float in.</p>
+<p>Bodies are static, dynamic or kinematic, with box, sphere, capsule, hull or mesh shapes (or one fitted automatically). The character controller handles stairs, slopes and jump buffering. <code>physics.raycast</code>, <code>physics.impulse</code> and <code>physics.velocity</code> reach them from scripts.</p>
+<h2>Water</h2>
+<p>The <code>water</code> prop makes a lake or an ocean with wind-driven FFT waves, refraction, foam, caustics and an under-water view. Things float by their density; cars float, then flood and sink; characters wade and swim.</p>
+<pre tabindex="0"><code>{ <span class="n">"lake"</span>: { <span class="n">"pos"</span>: [40, 38, 255], <span class="n">"water"</span>: { <span class="n">"size"</span>: [270, 270], <span class="n">"wind"</span>: 1.5 } } }
+water.surface(172, 255)   <span class="c">--&gt; {height, normal, body}</span></code></pre>
+</article>
+
+<article class="doc" data-id="audio" data-group="Systems" data-title="Audio">
+<h1>Audio</h1>
+<p class="sub">A world that sounds alive before it has a single sound file.</p>
+<p>The mixer runs on miniaudio with buses; Steam Audio places sound in 3D with HRTF, occlusion through walls and hills, a reverb measured from the surroundings, doppler and muffling under water. The world makes its own sounds: car engines synthesized from rpm, footsteps by surface, impacts, splashes, rain, wind and thunder.</p>
+<pre tabindex="0"><code>audio.play(<span class="s">"sounds/door.wav"</span>, { entity = <span class="s">"house_3"</span>, volume = 0.8 })
+audio.music(<span class="s">"sounds/theme.flac"</span>, { fade = 2 })
+audio.settings({ mute = <span class="k">true</span> })      <span class="c">-- for silent tests</span>
+audio.capture(4, <span class="s">"check.wav"</span>)      <span class="c">-- record the mix to analyse</span></code></pre>
+<p>The <code>sound</code> prop makes point sources and ambience zones in scene files.</p>
+</article>
+
+<article class="doc" data-id="cinematics" data-group="Systems" data-title="Cinematics">
+<h1>Cinematics</h1>
+<p class="sub">Camera shots, shake, fades and cutscenes written as JSON.</p>
+<p>Scripts call <code>camera.shot</code>, <code>camera.shake</code>, <code>camera.fade</code> and <code>camera.letterbox</code>. A cutscene file adds camera paths, actors that walk and animate, timed dialogue and sounds; Space skips.</p>
+<pre tabindex="0"><code>{
+  <span class="n">"length"</span>: 15, <span class="n">"letterbox"</span>: true, <span class="n">"actors"</span>: [<span class="s">"player"</span>],
+  <span class="n">"shots"</span>: [
+    {<span class="n">"at"</span>: 0, <span class="n">"track"</span>: <span class="s">"player"</span>, <span class="n">"pos"</span>: [[1.7, 1.9, -4.6], [0.7, 1.7, -2.5]],
+     <span class="n">"look_at"</span>: <span class="s">"player"</span>, <span class="n">"fov"</span>: 38, <span class="n">"focus"</span>: <span class="s">"player"</span>, <span class="n">"aperture"</span>: 2.8},
+    {<span class="n">"at"</span>: 9.5, <span class="n">"pos"</span>: [150.8, 43.3, 240.6], <span class="n">"look_at"</span>: <span class="s">"crew_1"</span>, <span class="n">"shake"</span>: 0.25, <span class="n">"blend"</span>: 1}
+  ],
+  <span class="n">"events"</span>: [
+    {<span class="n">"at"</span>: 0.6, <span class="n">"say"</span>: <span class="s">"A crew took something of mine down at the lake."</span>, <span class="n">"who"</span>: <span class="s">"Ray"</span>},
+    {<span class="n">"at"</span>: 5, <span class="n">"walk"</span>: <span class="s">"crew_1"</span>, <span class="n">"to"</span>: [158, 43, 250]},
+    {<span class="n">"at"</span>: 14.4, <span class="n">"fade"</span>: <span class="s">"out"</span>, <span class="n">"for"</span>: 0.5}
+  ]
+}</code></pre>
+<p>Claude previews the camera without playing it: <code>look {"cutscene": {"name": "lakeside_intro", "at": [0, 4, 8, 12]}}</code> tiles the shots into one storyboard image.</p>
+</article>
+
+<article class="doc" data-id="ui" data-group="Systems" data-title="UI and saves">
+<h1>UI and saves</h1>
+<p class="sub">HUDs and menus in RmlUi, and save games.</p>
+<h2>Game UI</h2>
+<p>Documents are RML and RCSS (HTML/CSS-like) files that hot-reload, filled from Luau data models with two-way bindings. Modal menus take the mouse and keyboard. A generated <code>#map</code> image makes minimaps easy.</p>
+<pre tabindex="0"><code>ui.model(<span class="s">"hud"</span>, { health = 100, clock = <span class="s">"12:00"</span> })
+<span class="k">local</span> id = ui.open(<span class="s">"ui/hud.rml"</span>)
+ui.set(<span class="s">"hud"</span>, { health = 70 })
+ui.on(menu, <span class="s">"#resume"</span>, <span class="s">"click"</span>, <span class="k">function</span>() engine.pause(<span class="k">false</span>) <span class="k">end</span>)</code></pre>
+<h2>Saves</h2>
+<p><code>save.write(slot)</code> snapshots what play changed: the clock and weather, everything that moves, spawned and destroyed entities, who drives what, and the script's own <code>on_save</code> table. <code>save.load(slot)</code> rebuilds the world and replays it. Files live in <code>~/Library/Application Support/Kairn/&lt;project&gt;/saves</code>.</p>
+</article>
+
+<article class="doc" data-id="multiplayer" data-group="Systems" data-title="Multiplayer">
+<h1>Multiplayer</h1>
+<p class="sub">Host or join a shared world over UDP.</p>
+<pre tabindex="0"><code>build/kairn --project projects/openworld --host            <span class="c"># host on port 7788</span>
+build/kairn --project projects/openworld --join 192.168.1.20</code></pre>
+<p>Or from a script: <code>net.host()</code>, <code>net.join("192.168.1.20")</code>, <code>net.leave()</code>. Each joining player gets a character (<code>player_2</code>, <code>player_3</code>…), and <code>net.player()</code> tells a script which one is its own.</p>
+<h2>How it works</h2>
+<ul>
+<li>The host runs the AI, traffic, game rules and saves; clients send their own player and the car they drive.</li>
+<li>A car belongs to whoever sits in its driver's seat; ownership moves when they get in or out.</li>
+<li>States are sent 20 times a second within an interest radius and interpolated 100 ms behind, with health, aim, deaths and ragdolls.</li>
+<li>Damage a client deals is applied by the host. About 34 KB/s from host to each client and 1 KB/s back.</li>
+</ul>
+<p><code>status</code> shows a <code>net</code> line with peers, round-trip times, replicated entities and bandwidth; <code>on_net(ev)</code> reports joins, leaves and disconnects.</p>
+</article>
+
+<article class="doc" data-id="shipping" data-group="Shipping" data-title="Cooking and packaging">
+<h1>Cooking and packaging</h1>
+<p class="sub">From a project folder to a signed app.</p>
+<h2>Cooked data</h2>
+<p>Shaders, models, textures (mips and BC compression) and terrain heights are processed once and kept in <code>build/cooked</code>; the open world starts in under a second. <code>tools/cook.sh &lt;project&gt;</code> prebuilds everything. Model textures stream mip levels by their size on screen within a <code>textureBudget</code>.</p>
+<h2>Packaging</h2>
+<pre tabindex="0"><code>tools/package.sh projects/openworld [--sign identity]   <span class="c"># → dist/Open World.app</span></code></pre>
+<p>The app carries cooked data and no MCP server or editor, opens with a launcher (resolution, quality, fullscreen), and keeps settings in the player's user folder. It runs on Macs without developer tools.</p>
+</article>
+
+<article class="doc" data-id="architecture" data-group="Shipping" data-title="Architecture">
+<h1>Architecture</h1>
+<p class="sub">How a frame runs and where each part lives.</p>
+<h2>A frame</h2>
+<ol><li>Network receive, input, file reloads and MCP requests (queued to the main thread, always with a timeout).</li>
+<li>Script <code>update</code>, AI brains, population and traffic.</li>
+<li>Physics step, animation, IK and ragdolls, vehicles, combat, director.</li>
+<li>Streaming, audio, UI; render prep and GPU submit; network send.</li></ol>
+<h2>Rules that keep it replaceable</h2>
+<ul><li>Platform code lives only in <code>engine/rhi/&lt;backend&gt;</code> and <code>engine/app</code>.</li>
+<li>Each third-party library is included by one file: Jolt by physics.cpp, Recast by nav.cpp, ENet by net.cpp, RmlUi by engine/ui.</li>
+<li>Entity fields are parsed only in <code>engine/world/props.cpp</code>, so scene files, Luau and MCP agree.</li>
+<li>Error messages give file and line, the problem and a hint.</li></ul>
+<h2>Layout</h2>
+<table>
+<tr><td><code>engine/core</code></td><td>logging, jobs, file watching, main-thread queue</td></tr>
+<tr><td><code>engine/rhi</code></td><td>graphics API abstraction; <code>rhi/metal</code> today</td></tr>
+<tr><td><code>engine/render</code></td><td>renderer, GI, reflections, weather, lens, water drawing</td></tr>
+<tr><td><code>engine/world</code></td><td>ECS, props, scene files, cells, streaming, HLOD</td></tr>
+<tr><td><code>engine/anim</code>, <code>ai</code>, <code>vehicle</code>, <code>combat</code></td><td>characters, brains and crowds, cars and traffic, weapons</td></tr>
+<tr><td><code>engine/audio</code>, <code>ui</code>, <code>save</code>, <code>net</code></td><td>sound, game UI, saves, multiplayer</td></tr>
+<tr><td><code>engine/script</code>, <code>agent</code>, <code>editor</code></td><td>Luau bindings, MCP server and tools, in-engine editor</td></tr>
+</table>
+</article>
+
+<article class="doc" data-id="platforms" data-group="Shipping" data-title="Platforms and roadmap">
+<h1>Platforms and roadmap</h1>
+<p class="sub">Mac today, Windows next.</p>
+<table>
+<tr><th>Platform</th><th>Status</th></tr>
+<tr><td>macOS 14+, Apple silicon</td><td>Complete: Metal backend, MetalFX, hardware ray tracing where available, packaged signed apps.</td></tr>
+<tr><td>Windows 10/11</td><td>Next (M8): a D3D12 backend behind the same RHI, DXR ray tracing, a Windows package. The plan is to build and test on a Windows PC.</td></tr>
+<tr><td>Linux, consoles</td><td>Later, behind the same seams.</td></tr>
+</table>
+<p>Because platform code is confined to the RHI backend and the app layer, the Windows port adds a backend rather than changing the engine. Shaders are already Slang, which compiles to both Metal and D3D12.</p>
+<h2>Done</h2>
+<p>M0 foundations · M1 3D, light, tools · M2 physics and play · M3 open worlds and editor · M4 GI, reflections, weather · M5 animation, AI, vehicles · M6 water, audio · M7 UI, saves · M9 ragdolls, combat, cinematics · M10 IK and animation graphs · M11 pursuits, weapons, missions · M12 cooking, streaming, packaging · M13 lens · M14 AI levels of detail · M15 multiplayer.</p>
+</article>
+<nav class="pager" aria-label="Adjacent topics"><a></a><a></a></nav>
+</div></div>
+</main>
+<footer class="wrap foot">
+<a class="logo" href="#/" aria-label="Kairn home"><svg viewBox="0 0 126 32" aria-hidden="true"><use href="#wordmark"/></svg></a>
+<p>A cairn is a stack of stones that marks a trail.</p>
+<a href="#/docs/start">Documentation</a>
+</footer>
+<script>
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const pages=all('.doc'), toc=$('#toc'), search=$('input'), menu=$('#menu'), topics=$('#topics'), side=$('aside')
+let group
+for(const page of pages){
+ const {id,title,group:name}=page.dataset
+ if(group!==name){
+  group=name
+  const label=document.createElement('h2')
+  label.className='group'
+  label.textContent=name
+  toc.append(label)
+ }
+ const link=document.createElement('a')
+ link.href='#/docs/'+id
+ link.textContent=title
+ toc.append(link)
+}
+const links=all('#toc a')
+function filter(){
+ const query=search.value.trim().toLowerCase()
+ let label, count=0
+ for(const child of toc.children){
+  if(child.tagName==='H2'){label=child;label.hidden=true;continue}
+  const page=pages[count++]
+  child.hidden=!(child.textContent+' '+page.textContent).toLowerCase().includes(query)
+  if(!child.hidden)label.hidden=false
+ }
+ $('#empty').hidden=links.some(a=>!a.hidden)
+}
+search.oninput=filter
+function closeMenus(){
+ menu.setAttribute('aria-expanded',false)
+ topics.setAttribute('aria-expanded',false)
+ side.classList.remove('open')
+}
+for(const b of [menu,topics])b.onclick=()=>{
+ const open=b.getAttribute('aria-expanded')==='false'
+ closeMenus()
+ if(open){
+  b.setAttribute('aria-expanded',true)
+  if(b===topics){side.classList.add('open');search.focus()}
+ }
+}
+document.addEventListener('focusin',e=>{
+ if(!e.target.closest('#nav,#menu')&&menu.getAttribute('aria-expanded')==='true')closeMenus()
+ if(!e.target.closest('#sidebar,#topics')&&side.classList.contains('open'))closeMenus()
+})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  for(const b of [menu,topics])if(b.getAttribute('aria-expanded')==='true')b.focus()
+  closeMenus()
+ }
+})
+document.addEventListener('click',e=>{
+ if(e.target.closest('a')||!e.target.closest('header,aside'))closeMenus()
+})
+$('.skip').onclick=e=>{e.preventDefault();$('#content').focus();scrollTo(0,0)}
+all('.weather button').forEach((b,i)=>b.onclick=()=>{
+ $('figure').classList.toggle('clear',!i)
+ all('.weather button').forEach(a=>a.setAttribute('aria-pressed',a===b))
+})
+function route(){
+ closeMenus()
+ const hash=location.hash, docs=/^#\/docs(?:\/|$)/.test(hash)
+ $('#home').hidden=docs
+ $('#docs').hidden=topics.hidden=!docs
+ let target
+ if(docs){
+  const index=Math.max(0,pages.findIndex(p=>p.dataset.id===hash.split('/')[2]))
+  search.value=''
+  filter()
+  pages.forEach((p,i)=>{
+   p.hidden=i!==index
+   if(p.hidden)links[i].removeAttribute('aria-current')
+   else links[i].setAttribute('aria-current','page')
+  })
+  all('.pager a').forEach((a,i)=>{
+   const p=pages[index+(i?1:-1)]
+   a.hidden=!p
+   if(p){a.href='#/docs/'+p.dataset.id;a.textContent=i?p.dataset.title+' →':'← '+p.dataset.title}
+  })
+  const active=links[index]
+  side.scrollTop=active.offsetTop>side.clientHeight-60?active.offsetTop-side.clientHeight/2:0
+  target=pages[index].querySelector('h1')
+  document.title=target.textContent+' — Kairn docs'
+ }else{
+  document.title='Kairn — Open-world game engine'
+  target=document.getElementById(hash.slice(1))
+  if(!target?.matches('#home section'))target=$('.hero h1')
+ }
+ if(hash){target.tabIndex=-1;target.focus({preventScroll:true})}
+ if(target.matches('section'))target.scrollIntoView()
+ else scrollTo(0,0)
+}
+addEventListener('hashchange',route)
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a')
+ if(a&&a.hash===location.hash&&!e.metaKey&&!e.ctrlKey){e.preventDefault();route()}
+})
+route()
+if('IntersectionObserver' in window){
+ const observer=new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){
+   entry.target.classList.add('enter')
+   observer.unobserve(entry.target)
+  }
+ })
+ all('.pair').forEach(el=>observer.observe(el))
+}
+</script></body></html>

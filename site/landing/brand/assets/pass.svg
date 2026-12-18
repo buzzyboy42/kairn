@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" fill="#22241f" role="img" aria-label="A stone cairn overlooks a winding river and pine-covered ridges beneath a red sun.">
+<defs>
+<pattern id="cut" width="6" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0h1v13H0M3 0h.6l.4 10-1 3"/></pattern>
+<pattern id="shade" width="5" height="15" patternUnits="userSpaceOnUse" patternTransform="rotate(48)"><path d="M0 0h3l-1 15H0M4 0h.6v13Z"/></pattern>
+<pattern id="fleck" width="17" height="19" patternUnits="userSpaceOnUse"><path d="m1 5 2-3-1 3m8 5 1-1v2m3 5 2-4-1 4M3 12h1v1H3"/></pattern>
+<filter id="etch" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".43" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter>
+<path id="fir" d="M0 0l-4 19 3-2-7 11 6-2-10 14 9-5-12 18 8-5-4 7 9-5-15 18 9-4-6 9 12-7-2 17h6V66l13 5-7-8 9 3L3 48l9 6-3-7 6 3L3 33l8 5-8-13 5 3-6-14 2 1Z"/>
+<g id="grove"><use href="#fir" transform="scale(.42 .65)"/><use href="#fir" transform="translate(7 12) scale(.42 .54)"/><use href="#fir" transform="translate(14 2) scale(.36 .68)"/><use href="#fir" transform="translate(21 19) scale(.32 .54)"/><use href="#fir" transform="translate(30 13) scale(.5 .7)"/></g>
+<g id="wood"><use href="#grove"/><use href="#grove" transform="translate(35 12) scale(.74)"/><use href="#grove" transform="translate(60 16) scale(.91 .8)"/><use href="#grove" transform="translate(92 20) scale(.64)"/></g>
+<path id="grass" d="M0 0q-2-15-13-25L-2-8l-4-22L1-5q0-20 9-33L3-8l13-16L5-5l17-9L5 0Z"/>
+</defs>
+<circle cx="210" cy="143" r="71" fill="#d25932"/>
+<g filter="url(#etch)">
+<path fill="#f9f7ef" d="M115 163l78-2-50 4m88-23 79-4-39 4 23 1-28 1m-137 32 88-2-18 2 36 1-86 2m93-82 47-2-29 4"/>
+<path d="M32 136l48-2 24 1 50-1-52 3m-36 6 60-1-19 2M235 123l16-2 64 1-34 1m-3-8 61-1-31 2M37 186l77-2-25 2m211-34 56-2-24 2"/>
+<path d="M61 89q10-2 17 4 4-9 17-12-13 7-16 16-8-7-18-8m38 16q8-4 14 0 4-7 15-7-10 3-14 10-9-4-15-3m1-41 9 3q4-6 12-6-9 4-11 9Z"/>
+<!-- Distant divide -->
+<path fill="#f9f7ef" stroke="#22241f" stroke-width="1.4" d="M13 246l39-23 10 1 36-28 14 8 14-6 40 17 32-22 9-1 29-29 12 8 8-3 21 20 14 1 50 36 76 39 65-65 23-12 10 3 17-14 16 17 28 20 14 1"/>
+<path fill="url(#cut)" d="m28 248 70-52-7 14-11 7-3 9-27 17m48-47 14 8 14-6-5 13-27 19 13-18m20-14 44 20 29 30-60-12-25-8 22-9m20 5 48-32 31-29-13 24-10 4-5 13-21 6-6 8m60-51 21 9 17 13 12 1 68 53-38-5-35-17-8-10-4 4-14-18-4 6-15-23m224 47 39-38-4 10-31 31m62-54 44 37-29-7 2 10-21-24"/>
+<path d="m52 229 47-34-10 12 1-4m7-7 15 6-2 5m13-7 4-3 29 14-27-10-5 6m65-6 17-10 30-30 14 10-13-5-9 18 3-14-20 21 4-1-16 16 5-10m29-10-6 16-9 7 10-15m10-23 22 21-8-12 20 17-16-25-7 1 9 13m9 6 16 15 4-5 24 13-15-13 27 14-42-27 4 9m236-6 14-14 15 15-12-5 5 11-9-11"/>
+<path fill="#f9f7ef" d="M6 240l64-10 39-10 30 9 78 26 22-14 25-14 17 2 24-10 60 13 151-15 68-7v144H6"/>
+<path fill="url(#cut)" d="M1 241l70-11 38-11 111 37 44-29 19 2 21-10 73 18 202-28-78 75-155 6-106-26-86 6Z"/>
+<path d="m11 244 39-10 48 20 17 1 57 24 60 12-104-13M147 259l60 12 102-26 55 27-124 6-15 6m229-24 84-40 47 1-58 20-20 1-46 31"/>
+<!-- River valley -->
+<path fill="#f9f7ef" d="M0 249l118 35 97 11 114-18 36 49-55 58-272 53Z"/>
+<path fill="url(#shade)" d="m9 263 47 8 71 15 64 8 51-4 77-13 25 24-123 1-47 4-78 22Z"/>
+<path d="M10 277l96 20 41 6 81 3-12 2-48 1 15 2-91 3-45-10m165-4 81-7 37-6v42l-71-3-34-7-34-2 1-2 71-6 14-4Z"/>
+<path d="m202 329 48-3-44-2-69-1 10-3-89-5 53 50-5-17 99-8 22-6-12-4-37-1Zm40 0-20 1q30 2 6 9l-69 10-6 6 41 4-6 12-50 24 47-8 124-26-72-11 50-9 12-9Z"/>
+<path fill="none" stroke="#22241f" d="m152 316 19-1m10-3h20m-3 9 29 2m-40 15 32-4-16-2m-54 11 29-3m4 14 26-4m-67 28 50-16"/>
+<use href="#wood" transform="translate(17 241) scale(.77 .82)"/><use href="#wood" transform="translate(102 273) scale(.68 .52)"/><use href="#wood" transform="translate(300 260) scale(-.6 .54)"/>
+<use href="#wood" transform="translate(17 296) scale(1.18 1.25)"/><use href="#wood" transform="translate(159 311) scale(-.7 .6)"/>
+<use href="#wood" transform="translate(585 240) scale(-1.1 1.4)"/><use href="#wood" transform="translate(500 284) scale(.71 1.3)"/>
+<path d="m21 329 97 13 25 9-30 8 39 6-21 6-71 24-10-40m431-36 105-28-8 38-44 31-37-14"/>
+<use href="#grove" transform="translate(31 329) scale(1.4 .95)"/><use href="#fir" transform="translate(48 222) scale(1 1.9)"/><use href="#fir" transform="translate(78 270) scale(.83 1.5)"/>
+<use href="#fir" transform="translate(549 196) scale(1 2)"/><use href="#fir" transform="translate(522 234) scale(.9 1.7)"/>
+<!-- Foreground ledge -->
+<path fill="#f9f7ef" stroke="#22241f" stroke-width="2" d="m47 425 61-20 54-18 17-12 46-1 49-17 79-13 83-20 62 10 39 21 46 12-26 34-93 35-131 18-125 7-97-15"/>
+<path fill="url(#cut)" d="m41 431 122-43 43 3 68-32 121-7 84-25 98 49-58 47-126 28-81 19-59-18-82 7-58-14 77-6 61-27-78 14-70 1-45 14 99-41Z"/>
+<path d="m87 421 94-29-12 2 13-8 37-5-20 10 43-14-23 13-41 9-28 14m33 16 91-22-38 16 67-10 16-13-12 16-65 19 15-7m33 28 51-39 36-10 37 4-33 3-33 22 5-8m9 24 61-38 42-14 27-42 58-5 39 13-35 8 20 4-45 10 5 7-54 13-56 23 30-24-32 6Z"/>
+<path fill="url(#shade)" d="m155 426 79-31 41-25 196-19-52 48-74-5-71 16 20-14m-75 49 38-10-8 10-38 9 40-4m51 16 29-25 27-7-10 18 58-27-21 26 22-9-13 13 81-16 66-41-2-41-99 28-25 35-32 1Z"/>
+<!-- Four stones -->
+<g fill="#f9f7ef" stroke="#22241f" stroke-width="2.7" stroke-linejoin="round">
+<path d="M265 342l13-24 30-36 40-6 94-7 28 11 47 48 2 21-30 17-60 10-112 1-47-10Z"/>
+<path d="m289 252 17-24 69-32 54 2 39 22 11 34-25 21-109 14-49-15Z"/>
+<path d="m315 171 20-25 57-16 30 4 41 25-3 25-28 17-48 10-60-14Z"/>
+<path d="m349 109 17-29 38-22 22 7 15 33-7 23-59 15-21-7Z"/>
+</g>
+<path fill="url(#fleck)" d="m264 350 46-67 148-8 55 61-9 19-181 21Zm25-99 20-22 103-32 57 31-108 55-62-9m19-96 19-30 83-13 39 28-87 42-46-11m26-70 14-41 38-21 25 29-57 44"/>
+<path fill="url(#cut)" d="m266 342 41-54 23 1-28 22 81-23-38 43 58-21 21 49-105 14-52-7m24-114 34-14 32 1-39 18 11-1 57-33 37-23 43 32-12 40-112 15-42-13m17-102 37-12 47-27 52 21-39 44-47 7-41-10m25-81 34-40 13-6-19 36 33-18 18 30-56 22-20-7Z"/>
+<path fill="url(#shade)" d="m269 349 38 6 92-39 23-35 37-7 55 56 1 21-50 14-146 13-47-11m21-103 46-4 63-31 15-30 41 17 19 37-29 23-104 14-46-15m26-83 84-39 8-19 46 27-6 24-38 18-38 9-54-16m30-69 41-20 28-40 16 39-13 19-54 11Z"/>
+<path d="m273 357 51 7 66-21 19-21 19-2 10-22 6 16 11-28 11-1 18 26 22 10 12 23-14 11 39-8-21 16-84 20-94-4-54 8 15-11-32-10m33-77 28 6 60-13-9 11 57-17-62 28 6-7-43 3m-47-37 52 14 48-14-5 9 34-24 9-36 12 23 7-14 23 16 1 19-23 21-111 12-43-13m26-82 57 4 46-24-18 2 24-30-5 20 27-6-2 19-25 19-52 11-59-14m21 21 34-9 36-3-31 15m-29-93 35-4 24-19 7-24 6 15 9 7-3 19-19 8-46 8Z"/>
+<path d="m277 334 29-45 35 1-30 5m8 3-15 32 4-16-23 23m54-24 25-13-7 22 2-16m29-14-13 40-18 6 20-16m-73-82 30-15 14 6-19-1m11-1 39-17-10 10-14 2m-8-74 26-12-18 20m-27 14 40-9-26 10m19-62 21-31 22-11-19 13"/>
+<path fill="#f9f7ef" d="m352 367 94-31-7 9 33-11-47 17 11-8m33-50 20 22-18-14m-107-24 85-28-35 16m-32-73 66-20-15 9m-42-57 30-12-12 8"/>
+<use href="#grass" transform="translate(229 378) scale(.8 1.3)"/><use href="#grass" transform="translate(247 375) scale(.7)"/><use href="#grass" transform="translate(526 356)"/><use href="#grass" transform="translate(146 411) scale(.9 1.3)"/><use href="#grass" transform="translate(123 408) scale(.57)"/>
+<path d="m49 412 65-22-36 15m55 24 48-13-29 12m-61 16 25-7-10 6m140 24 35-8-19 9m160-18 35-15-19 14m53-23 43-24-16 12m28-11 35-20-7 8"/>
+</g></svg>

@@ -1,0 +1,26 @@
+{
+  "note": "Intro to the mission 'Lakeside Pickup' (scripts/mission.luau plays it when the player steps into the start marker). Ray calls the player about a crew at the boathouse.",
+  "length": 15,
+  "letterbox": true,
+  "actors": ["player"],
+  "shots": [
+    {"at": 0, "note": "push in on the player", "track": "player",
+     "pos": [[1.7, 1.9, -4.6], [0.7, 1.7, -2.5]], "look_at": "player", "fov": 38, "ease": "out"},
+    {"at": 4.5, "note": "over the lake to the boathouse",
+     "pos": [[62, 72, 168], [96, 64, 196], [118, 56, 216]], "target": [[150, 43, 247], [154, 43, 250]],
+     "fov": [50, 40]},
+    {"at": 9.5, "note": "the crew, handheld", "pos": [[150.8, 43.3, 240.6], [151.6, 43.2, 242.4]],
+     "target": [[157, 44.2, 249], [157.3, 44.2, 249.6]], "fov": 46, "shake": 0.25, "ease": "linear"},
+    {"at": 12.4, "note": "back on the player, over the shoulder", "track": "player",
+     "pos": [[1.1, 1.75, 2.9], [0.75, 1.7, 2.3]], "target": [0.2, 1.5, -12], "fov": 50}
+  ],
+  "events": [
+    {"at": 0, "fade": 1, "for": 0},
+    {"at": 0, "fade": "in", "for": 0.8},
+    {"at": 0.6, "say": "You made it. Listen, a crew took something of mine down at the lake.", "who": "Ray", "for": 3.6},
+    {"at": 4.6, "say": "The boathouse on the east shore. Three of them, and they're armed.", "who": "Ray", "for": 4.4},
+    {"at": 9.7, "say": "There's a package inside. Bring it to my lock-up in town.", "who": "Ray", "for": 2.6},
+    {"at": 12.6, "say": "And keep the cops out of it.", "who": "Ray", "for": 2},
+    {"at": 14.4, "fade": "out", "for": 0.5}
+  ]
+}
