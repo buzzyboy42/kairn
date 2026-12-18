@@ -8,6 +8,10 @@ mkdir -p "$TP"
 
 # macOS, or Windows under Git Bash (MINGW/MSYS): Windows gets its own Slang and Steam Audio builds.
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WINDOWS=1 ;; *) WINDOWS=0 ;; esac
+# unzip_to <zip> <dir> [prefix...]: extract (only the members under the prefixes). Python, since Git Bash has no unzip.
+unzip_to() { "$PY" -c 'import sys, zipfile
+z = zipfile.ZipFile(sys.argv[1]); pre = tuple(sys.argv[3:])
+z.extractall(sys.argv[2], [n for n in z.namelist() if not pre or n.startswith(pre)])' "$@"; }
 sha256() { if command -v sha256sum > /dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 
 # --- Build tools (CMake + Ninja from PyPI, no Homebrew needed) ---
@@ -51,7 +55,7 @@ if [ "$WINDOWS" = 1 ] && [ ! -f "$TP/slang/bin/slangc.exe" ]; then
   TMP="$(mktemp -d)"
   curl -fsSL -o "$TMP/slang.zip" "https://github.com/shader-slang/slang/releases/download/v$SLANG_VER/slang-$SLANG_VER-windows-x86_64.zip"
   mkdir -p "$TP/slang"
-  unzip -q "$TMP/slang.zip" -d "$TP/slang"
+  unzip_to "$TMP/slang.zip" "$TP/slang"
   rm -rf "$TMP"
 elif [ "$WINDOWS" = 0 ] && [ ! -x "$TP/slang/bin/slangc" ]; then
   echo "==> slang $SLANG_VER"
@@ -68,7 +72,7 @@ if [ ! -f "$TP/steamaudio/$SA_LIB/${SA_FILES[0]}" ]; then
   echo "==> steamaudio $STEAMAUDIO_VER (181 MB download; only the headers and this platform's library are kept)"
   TMP="$(mktemp -d)"
   curl -fsSL -o "$TMP/sa.zip" "https://github.com/ValveSoftware/steam-audio/releases/download/v$STEAMAUDIO_VER/steamaudio_$STEAMAUDIO_VER.zip"
-  unzip -q "$TMP/sa.zip" 'steamaudio/include/*' "steamaudio/$SA_LIB/*" -d "$TMP"
+  unzip_to "$TMP/sa.zip" "$TMP" steamaudio/include/ "steamaudio/$SA_LIB/"
   mkdir -p "$TP/steamaudio/$SA_LIB"
   cp -R "$TMP/steamaudio/include" "$TP/steamaudio/"
   for f in "${SA_FILES[@]}"; do cp "$TMP/steamaudio/$SA_LIB/$f" "$TP/steamaudio/$SA_LIB/"; done
