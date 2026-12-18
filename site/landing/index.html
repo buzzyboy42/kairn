@@ -20,6 +20,8 @@ a,button{color:inherit;text-decoration:none;transition:color .18s ease-in-out,ba
 button,input{font:inherit;color:inherit;background:none;border:0}
 button,summary{cursor:pointer}
 a:hover,summary:hover{color:var(--red)}
+/* The illustrations' paper-coloured shapes take on the gradient under them, as if printed on the same sheet. */
+#home section svg:not(.arrow){mix-blend-mode:multiply}
 p a:not(.btn):not(.inline){color:var(--red);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 p a:not(.btn):not(.inline):hover{color:var(--ink)}
 :focus-visible{outline:3px solid var(--red);outline-offset:4px}
@@ -28,6 +30,17 @@ p a:not(.btn):not(.inline):hover{color:var(--ink)}
 .skip:focus{top:10px;left:12px}
 .wrap{width:min(86%,1300px);margin:auto}
 header{background:var(--paper);border-bottom:var(--line);position:sticky;top:0;z-index:3}
+/* One sheet from header to footer. Only the small, repeating ink tile is filtered. */
+body:has(#home:not([hidden])){
+ --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .2 0 0 0 0 .15 0 0 0 4 -1.8'/%3E%3C/filter%3E%3Cpath d='M0 0h180v180H0z' filter='url(%23n)' opacity='.082'/%3E%3C/svg%3E");
+ background:var(--grain),
+ radial-gradient(ellipse 52% 18% at 79% 8%,#d2593229,transparent),
+ radial-gradient(ellipse 60% 22% at 0% 27%,#6492a02a,transparent),
+ radial-gradient(ellipse 62% 29% at 100% 60%,#6492a027,transparent),
+ radial-gradient(ellipse 74% 22% at 12% 98%,#d2593222,transparent),
+ linear-gradient(155deg,var(--paper) 9%,var(--sand) 37%,var(--paper) 60%,var(--sand))
+}
+body:has(#home:not([hidden])) header{background:linear-gradient(#f9f7ef80,#f9f7ef80),var(--grain),#f9f7efee}
 .bar,.bar nav,.btn,.actions,.foot,.row,.pair,.weather{display:flex;align-items:center}
 .bar,.foot,.row{justify-content:space-between}
 .bar{height:86px;font-size:15px;font-weight:500}
@@ -47,15 +60,23 @@ section{scroll-margin-top:86px}
 .hero{display:grid;align-items:center;grid-template-columns:50% 50%;padding-block:clamp(72px,7.7vw,128px) clamp(84px,9vw,150px)}
 .hero>svg{width:107%;margin-left:-3%;animation:appear .9s ease-in-out}
 .version,dt,.eyeline,.state,.group{font:500 13px/1.5 var(--mono);letter-spacing:.055em;text-transform:uppercase}
-.version,.state{display:flex;align-items:center;gap:11px;color:var(--sub)}
-.version:before,.state:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--clay)}
+.state{display:flex;align-items:center;gap:11px;color:var(--sub)}
+.state:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--clay)}
 h1,h2{font:400 clamp(43px,4.3vw,70px)/1.04 var(--serif);letter-spacing:-.025em;text-wrap:balance}
-.hero h1{font-size:min(6.15vw,93px);line-height:1.02;margin:34px 0 20px;letter-spacing:-.03em}
-.hero em{white-space:nowrap}
-.hero p{text-wrap:balance;max-width:min(92%,24em);font-size:clamp(18px,1.45vw,22px);line-height:1.5;letter-spacing:-.018em}
+.hero>div{width:88%;max-width:560px}
+.edition{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hero h1{font-size:min(9.6vw,148px);letter-spacing:-.032em}
+.version{text-align:right;line-height:1.8;color:var(--sub)}
+.version span{display:block;color:var(--red)}
+.hero p{font-size:clamp(16px,1.25vw,19px);line-height:1.5;letter-spacing:-.012em;text-wrap:pretty}
+.hero .subtitle{font:italic clamp(28px,2.35vw,37px)/1.15 var(--serif);letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
+.hero .eyeline{display:flex;align-items:center;gap:14px;color:var(--sub);font-size:12px;margin-top:26px}
+.hero .eyeline:after{content:"";flex:1;border-top:1px solid currentColor}
+.hero dl{margin:0 0 20px;font-size:16px;border:0}
+.hero dl div{padding:9px 0;align-items:baseline;grid-template-columns:16% 1fr}
+.hero dt{padding:0;font-size:15px}
 p,dd{color:var(--sub)}
-.actions{gap:14px;margin-top:34px}
-.band{background:var(--sand)}
+.actions{gap:14px;margin-top:27px}
 .pair{justify-content:space-between;gap:7%;padding-block:clamp(80px,8vw,134px)}
 .pair>*{width:46.5%}
 .pair h2+p{margin-top:18px;max-width:32em}
@@ -123,10 +144,14 @@ pre code{padding:0;font-size:inherit}
 .pager a:last-child{margin-left:auto;text-align:right}
 @media(max-width:1050px){
 .wrap{width:90%}
-.hero h1{font-size:6.45vw}
+.hero>div{width:92%}
+.hero h1{font-size:10vw}
 .btn{padding:0 16px;gap:12px;font-size:15px}
 .actions{gap:10px}
 #docs{gap:4%;grid-template-columns:232px minmax(0,1fr)}
+}
+@media(min-width:831px) and (max-width:1160px){
+.actions .btn{padding:0 9px;gap:7px;font-size:14px}
 }
 @media(max-width:830px){
 .bar{height:68px}
@@ -145,8 +170,8 @@ section{scroll-margin-top:68px}
 #topics{margin-left:18px}
 #reading{padding-block:40px}
 .hero,.pair{display:flex;flex-direction:column;align-items:stretch;gap:36px;max-width:610px;padding-block:66px}
-.hero h1{font-size:min(12.9vw,80px);margin:28px 0 16px}
-.hero p{max-width:100%}
+.hero>div{width:100%}
+.hero h1{font-size:min(22vw,148px)}
 .hero>svg{width:95%;margin:-14px auto 0}
 .pair>*,#inside>div,#architecture>div,.road>div{width:100%!important}
 #architecture>svg,figure svg{width:90%}
@@ -157,9 +182,11 @@ figure{order:2}
 @media(max-width:520px){
 .wrap{width:88%}
 .bar,.bar .btn,#topics{font-size:14px}
-.hero{padding-block:54px 42px;gap:42px}
+.hero{padding-block:40px 42px;gap:32px}
 .hero>svg{width:104%;margin-left:-2%}
-.actions{margin-top:26px}
+.hero dl div{display:grid;grid-template-columns:60px 1fr}
+.hero dt{margin:0;font-size:14px}
+.hero .subtitle{font-size:26px}
 .actions .btn{flex:1;padding:0 5px;min-height:47px;gap:8px;font-size:14px}
 .version{font-size:12px}
 dl div{display:block}
@@ -197,9 +224,17 @@ M80.3 9.7h4.4V28h-4.4ZM88.4 9.7h4.3v3.5c1-2.4 3.2-4.1 6.7-3.8v4.5c-4.2-.6-6.6 1.
 <div id="home">
 <section class="wrap hero">
 <div>
-<div class="version">v0.1 · Open source</div>
-<h1>Open worlds,<br><em>by conversation.</em></h1>
-<p>Kairn is a C++ game engine that lets Claude shape terrain, write Luau scripts, and playtest your game as it runs.</p>
+<div class="edition">
+<h1>Kairn</h1>
+<div class="version"><span>Version 0.1</span>Open source</div>
+</div>
+<p class="subtitle">A C++/Metal game engine for realistic open worlds.</p>
+<div class="eyeline" id="clock">Sample town · daily routines</div>
+<dl aria-labelledby="clock">
+<div><dt><time>18:36</time></dt><dd>All 160 residents are out walking.</dd></div>
+<div><dt><time>02:00</time></dt><dd>Everyone’s home. Cars still pass.</dd></div>
+</dl>
+<p>AI agents like Claude and Codex use MCP to edit the town, write missions in Luau and playtest the running game. They check screenshots and a timeline of each test.</p>
 <div class="actions"><a class="btn primary" href="#/docs/start">Read the docs <svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a><a class="btn" href="https://github.com/buzzyboy42/kairn">Source on GitHub <svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a></div>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" fill="#22241f" role="img" aria-label="A stone cairn overlooks a winding river and pine-covered ridges beneath a red sun.">
