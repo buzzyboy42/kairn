@@ -1,5 +1,6 @@
 // Saved games (docs/save.md). See save.h for what a snapshot holds.
 #include "save/save.h"
+#include "platform/os.h"
 
 #include "ai/population.h"
 #include "core/log.h"
@@ -53,8 +54,7 @@ fs::path fileOf(const std::string& slot) { return g_dir / (slot + ".json"); }
 
 std::string isoNow() {
     std::time_t t = std::time(nullptr);
-    std::tm tm{};
-    gmtime_r(&t, &tm);
+    std::tm tm = os::utc(t);
     char buf[32];
     std::strftime(buf, sizeof buf, "%Y-%m-%dT%H:%M:%SZ", &tm);
     return buf;

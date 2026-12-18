@@ -1,9 +1,20 @@
 cmake_minimum_required(VERSION 3.28)
-project(Kairn VERSION 0.1.0 LANGUAGES C CXX OBJCXX)
+project(Kairn VERSION 0.1.0 LANGUAGES C CXX)
+# macOS: Metal backend (Objective-C++). Windows: Direct3D 12 backend (M8), built with clang-cl or MSVC.
+if(APPLE)
+  enable_language(OBJCXX)
+  set(CMAKE_OBJCXX_STANDARD 20)
+endif()
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_OBJCXX_STANDARD 20)
+# MSVC-style command line (cl or clang-cl) versus GCC-style (clang on macOS).
+if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+  set(MSVC_LIKE ON)
+  set(NO_WARNINGS /w)
+else()
+  set(NO_WARNINGS -w)
+endif()
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE RelWithDebInfo)
@@ -67,9 +78,13 @@ else()
 endif()
 add_library(enet STATIC ${ENET_SOURCES})
 target_include_directories(enet PUBLIC ${TP}/enet/include)
-target_compile_definitions(enet PRIVATE HAS_SOCKLEN_T=1 HAS_FCNTL=1 HAS_POLL=1 HAS_MSGHDR_FLAGS=1
-                           HAS_GETADDRINFO=1 HAS_GETNAMEINFO=1 HAS_INET_PTON=1 HAS_INET_NTOP=1)
-target_compile_options(enet PRIVATE -w)
+if(WIN32)
+  target_link_libraries(enet PUBLIC ws2_32 winmm)
+else()
+  target_compile_definitions(enet PRIVATE HAS_SOCKLEN_T=1 HAS_FCNTL=1 HAS_POLL=1 HAS_MSGHDR_FLAGS=1
+                             HAS_GETADDRINFO=1 HAS_GETNAMEINFO=1 HAS_INET_PTON=1 HAS_INET_NTOP=1)
+endif()
+target_compile_options(enet PRIVATE ${NO_WARNINGS})
 
 # --- ufbx (single C file) ---
 add_library(ufbx STATIC ${TP}/ufbx/ufbx.c)
@@ -96,8 +111,12 @@ set(RMLUI_INSTALL_RUNTIME_DEPENDENCIES OFF CACHE BOOL "" FORCE)
 add_subdirectory(${TP}/RmlUi EXCLUDE_FROM_ALL)
 
 # --- Engine ---
-file(GLOB_RECURSE KAIRN_SOURCES CONFIGURE_DEPENDS
-  engine/*.cpp engine/*.h engine/*.mm)
+file(GLOB_RECURSE KAIRN_SOURCES CONFIGURE_DEPENDS engine/*.cpp engine/*.h)
+if(APPLE)
+  file(GLOB_RECURSE KAIRN_MM CONFIGURE_DEPENDS engine/*.mm)
+  list(APPEND KAIRN_SOURCES ${KAIRN_MM})
+  list(FILTER KAIRN_SOURCES EXCLUDE REGEX "/engine/rhi/d3d12/")
+endif()
 add_executable(kairn ${KAIRN_SOURCES})
 
 set_source_files_properties(${KAIRN_SOURCES} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
@@ -116,21 +135,35 @@ target_include_directories(kairn PRIVATE
 target_compile_definitions(kairn PRIVATE
   KAIRN_VERSION="${PROJECT_VERSION}"
   KAIRN_ROOT="${CMAKE_SOURCE_DIR}"
-  KAIRN_SLANGC="${TP}/slang/bin/slangc")
+  KAIRN_SLANGC="${TP}/slang/bin/slangc${CMAKE_EXECUTABLE_SUFFIX}")
 
-target_compile_options(kairn PRIVATE -Wall -Wno-unused-parameter -Wno-missing-field-initializers)
+if(MSVC_LIKE)
+  # /utf-8: sources are UTF-8. Windows headers: no min/max macros, the lean set.
+  target_compile_options(kairn PRIVATE /W3 /utf-8 /bigobj /Zc:__cplusplus)
+  target_compile_definitions(kairn PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS _USE_MATH_DEFINES)
+else()
+  target_compile_options(kairn PRIVATE -Wall -Wno-unused-parameter -Wno-missing-field-initializers)
+endif()
 
 # miniaudio (header + one implementation file, engine/audio/miniaudio_impl.cpp) and Steam Audio (prebuilt). Only
 # engine/audio uses them.
-set_source_files_properties(${CMAKE_SOURCE_DIR}/engine/audio/miniaudio_impl.cpp PROPERTIES COMPILE_OPTIONS "-w")
+set_source_files_properties(${CMAKE_SOURCE_DIR}/engine/audio/miniaudio_impl.cpp PROPERTIES COMPILE_OPTIONS "${NO_WARNINGS}")
 target_include_directories(kairn PRIVATE ${TP}/miniaudio ${TP}/steamaudio/include)
-set(STEAMAUDIO_LIB ${TP}/steamaudio/lib/osx/libphonon.dylib)
-set_target_properties(kairn PROPERTIES BUILD_RPATH "${TP}/steamaudio/lib/osx")
 
 target_link_libraries(kairn PRIVATE
   SDL3::SDL3-static
   flecs::flecs_static
   Luau.Compiler Luau.VM
-  meshoptimizer fastgltf::fastgltf ufbx Jolt imgui recast RmlUi::Core enet
-  ${STEAMAUDIO_LIB} "-framework CoreAudio" "-framework AudioToolbox" "-framework CoreFoundation"
-  "-framework Metal" "-framework MetalFX" "-framework QuartzCore" "-framework Foundation")
+  meshoptimizer fastgltf::fastgltf ufbx Jolt imgui recast RmlUi::Core enet)
+
+if(APPLE)
+  set_target_properties(kairn PROPERTIES BUILD_RPATH "${TP}/steamaudio/lib/osx")
+  target_link_libraries(kairn PRIVATE ${TP}/steamaudio/lib/osx/libphonon.dylib
+    "-framework CoreAudio" "-framework AudioToolbox" "-framework CoreFoundation"
+    "-framework Metal" "-framework MetalFX" "-framework QuartzCore" "-framework Foundation")
+elseif(WIN32)
+  # Steam Audio's import library; phonon.dll is copied next to kairn.exe.
+  target_link_libraries(kairn PRIVATE ${TP}/steamaudio/lib/windows-x64/phonon.lib)
+  add_custom_command(TARGET kairn POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    ${TP}/steamaudio/lib/windows-x64/phonon.dll $<TARGET_FILE_DIR:kairn>)
+endif()

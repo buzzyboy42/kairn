@@ -1,8 +1,8 @@
 #include "core/cook.h"
+#include "platform/os.h"
 
 #include <cstdio>
 #include <fstream>
-#include <unistd.h>
 
 namespace fs = std::filesystem;
 
@@ -78,7 +78,7 @@ bool writeFile(const fs::path& file, const void* data, size_t size) {
     std::error_code ec;
     fs::create_directories(file.parent_path(), ec);
     fs::path tmp = file;
-    tmp += ".tmp" + std::to_string(::getpid()) + "_" + hex(hash(file.string())).substr(0, 6) +
+    tmp += ".tmp" + std::to_string(os::processId()) + "_" + hex(hash(file.string())).substr(0, 6) +
            std::to_string((uintptr_t)data & 0xffff);
     {
         std::ofstream out(tmp, std::ios::binary | std::ios::trunc);

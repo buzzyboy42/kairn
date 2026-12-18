@@ -1,4 +1,5 @@
 #include "app/engine.h"
+#include "platform/os.h"
 
 #include "agent/mcp_server.h"
 #include "ai/nav.h"
@@ -107,7 +108,7 @@ bool Engine::init(int argc, char** argv) {
     // holds data/, shaders/, projects/ and the shader compiler in slang/. It reads nothing from where it was built.
     if (const char* base = SDL_GetBasePath(); base && fs::exists(fs::path(base).parent_path().parent_path() / ".kairn-sdk")) {
         engineRoot = fs::path(base).parent_path().parent_path(); // base ends with a separator: .../bin/
-        slangc = engineRoot / "slang" / "bin" / "slangc";
+        slangc = engineRoot / "slang" / "bin" / (std::string("slangc") + os::kExeSuffix);
     }
     projectDir = engineRoot / "projects" / "sandbox";
     fs::path cookRoot = engineRoot / "build" / "cooked";
@@ -177,7 +178,10 @@ bool Engine::init(int argc, char** argv) {
     }
     std::string title = shipping_ ? gameTitle : "Kairn — " + projectName;
     window_ = SDL_CreateWindow(title.c_str(), winW, winH,
-                               SDL_WINDOW_METAL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+                               #ifdef __APPLE__
+                                   SDL_WINDOW_METAL |
+#endif
+                                   SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
     if (!window_) {
         log::error("engine", "SDL_CreateWindow failed: {}", SDL_GetError());
         return false;
@@ -187,7 +191,16 @@ bool Engine::init(int argc, char** argv) {
     stats.pixelW = (uint32_t)pw;
     stats.pixelH = (uint32_t)ph;
 
+#ifdef __APPLE__
     device = rhi::createMetalDevice(window_);
+#else
+    std::string deviceError;
+    device = rhi::createD3D12Device(window_, deviceError);
+    if (!device) {
+        log::error("engine", "no graphics device: {}", deviceError);
+        return false;
+    }
+#endif
     const auto& di = device->info();
     log::info("rhi", "{} on {} | ray tracing: {} | working set: {} MB", di.backend, di.gpuName,
               di.rayTracing ? "yes" : "no", di.recommendedMemoryBytes / (1024 * 1024));

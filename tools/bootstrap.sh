@@ -6,11 +6,16 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TP="$ROOT/third_party"
 mkdir -p "$TP"
 
+# macOS, or Windows under Git Bash (MINGW/MSYS): Windows gets its own Slang and Steam Audio builds.
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WINDOWS=1 ;; *) WINDOWS=0 ;; esac
+sha256() { if command -v sha256sum > /dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
+
 # --- Build tools (CMake + Ninja from PyPI, no Homebrew needed) ---
-if [ ! -x "$ROOT/.tools/venv/bin/cmake" ]; then
-  python3 -m venv "$ROOT/.tools/venv"
-  "$ROOT/.tools/venv/bin/pip" install -q --upgrade pip
-  "$ROOT/.tools/venv/bin/pip" install -q cmake ninja
+if [ "$WINDOWS" = 1 ]; then VBIN="$ROOT/.tools/venv/Scripts"; PY=python; else VBIN="$ROOT/.tools/venv/bin"; PY=python3; fi
+if [ ! -x "$VBIN/cmake" ] && [ ! -x "$VBIN/cmake.exe" ]; then
+  $PY -m venv "$ROOT/.tools/venv"
+  "$VBIN/python" -m pip install -q --upgrade pip
+  "$VBIN/python" -m pip install -q cmake ninja
 fi
 
 # --- Source dependencies: name | repo | tag ---
@@ -41,7 +46,14 @@ done
 
 # --- Slang shader compiler (prebuilt) ---
 SLANG_VER="2026.23.1"
-if [ ! -x "$TP/slang/bin/slangc" ]; then
+if [ "$WINDOWS" = 1 ] && [ ! -f "$TP/slang/bin/slangc.exe" ]; then
+  echo "==> slang $SLANG_VER (windows-x86_64)"
+  TMP="$(mktemp -d)"
+  curl -fsSL -o "$TMP/slang.zip" "https://github.com/shader-slang/slang/releases/download/v$SLANG_VER/slang-$SLANG_VER-windows-x86_64.zip"
+  mkdir -p "$TP/slang"
+  unzip -q "$TMP/slang.zip" -d "$TP/slang"
+  rm -rf "$TMP"
+elif [ "$WINDOWS" = 0 ] && [ ! -x "$TP/slang/bin/slangc" ]; then
   echo "==> slang $SLANG_VER"
   ARCH="$(uname -m)"; [ "$ARCH" = "arm64" ] && ARCH="aarch64"
   mkdir -p "$TP/slang"
@@ -51,14 +63,15 @@ fi
 
 # --- Steam Audio (prebuilt; Apache 2.0, github.com/ValveSoftware/steam-audio): headers + this platform's library ---
 STEAMAUDIO_VER="4.8.1"
-if [ ! -f "$TP/steamaudio/lib/osx/libphonon.dylib" ]; then
-  echo "==> steamaudio $STEAMAUDIO_VER (181 MB download; only the headers and the macOS library are kept)"
+if [ "$WINDOWS" = 1 ]; then SA_LIB="lib/windows-x64"; SA_FILES=(phonon.dll phonon.lib); else SA_LIB="lib/osx"; SA_FILES=(libphonon.dylib); fi
+if [ ! -f "$TP/steamaudio/$SA_LIB/${SA_FILES[0]}" ]; then
+  echo "==> steamaudio $STEAMAUDIO_VER (181 MB download; only the headers and this platform's library are kept)"
   TMP="$(mktemp -d)"
-  curl -sSL -o "$TMP/sa.zip" "https://github.com/ValveSoftware/steam-audio/releases/download/v$STEAMAUDIO_VER/steamaudio_$STEAMAUDIO_VER.zip"
-  unzip -q "$TMP/sa.zip" 'steamaudio/include/*' 'steamaudio/lib/osx/libphonon.dylib' -d "$TMP"
-  mkdir -p "$TP/steamaudio/lib/osx"
+  curl -fsSL -o "$TMP/sa.zip" "https://github.com/ValveSoftware/steam-audio/releases/download/v$STEAMAUDIO_VER/steamaudio_$STEAMAUDIO_VER.zip"
+  unzip -q "$TMP/sa.zip" 'steamaudio/include/*' "steamaudio/$SA_LIB/*" -d "$TMP"
+  mkdir -p "$TP/steamaudio/$SA_LIB"
   cp -R "$TMP/steamaudio/include" "$TP/steamaudio/"
-  cp "$TMP/steamaudio/lib/osx/libphonon.dylib" "$TP/steamaudio/lib/osx/"
+  for f in "${SA_FILES[@]}"; do cp "$TMP/steamaudio/$SA_LIB/$f" "$TP/steamaudio/$SA_LIB/"; done
   rm -rf "$TMP"
 fi
 
@@ -70,7 +83,7 @@ if [ ! -f "$TP/enet/include/enet/enet.h" ]; then
   echo "==> enet $ENET_VER"
   TMP="$(mktemp -d)"
   curl -sSL -o "$TMP/enet.tar.gz" "http://enet.bespin.org/download/enet-$ENET_VER.tar.gz"
-  echo "$ENET_SHA  $TMP/enet.tar.gz" | shasum -a 256 -c - >/dev/null || { echo "enet download checksum mismatch"; exit 1; }
+  [ "$(sha256 "$TMP/enet.tar.gz")" = "$ENET_SHA" ] || { echo "enet download checksum mismatch"; exit 1; }
   tar -xzf "$TMP/enet.tar.gz" -C "$TMP"
   mkdir -p "$TP/enet/include"
   cp "$TMP/enet-$ENET_VER"/*.c "$TMP/enet-$ENET_VER"/{LICENSE,README,ChangeLog} "$TP/enet/"

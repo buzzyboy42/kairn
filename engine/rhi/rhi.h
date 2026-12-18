@@ -1,6 +1,6 @@
 #pragma once
 // Kairn RHI: the only graphics API engine code may use.
-// Backends: Metal (engine/rhi/metal), D3D12 (M7).
+// Backends: Metal (engine/rhi/metal), Direct3D 12 (engine/rhi/d3d12, M8: not written yet).
 //
 // Design notes
 // - Resources are small integer handles (0 = invalid) so they can map to bindless
@@ -252,6 +252,8 @@ public:
     virtual uint64_t allocatedBytes() const = 0;
 };
 
-std::unique_ptr<Device> createMetalDevice(SDL_Window* window); // defined in rhi/metal
+std::unique_ptr<Device> createMetalDevice(SDL_Window* window); // defined in rhi/metal (macOS)
+// Defined in rhi/d3d12 (Windows). nullptr with `error` set if there is no usable GPU.
+std::unique_ptr<Device> createD3D12Device(SDL_Window* window, std::string& error);
 
 } // namespace kairn::rhi

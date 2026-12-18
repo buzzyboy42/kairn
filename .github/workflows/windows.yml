@@ -1,0 +1,53 @@
+# Builds Kairn for Windows (x64, clang-cl + Ninja) on every push, so code that only compiles on macOS is caught
+# early. Milestone M8: the Direct3D 12 backend is still a placeholder (engine/rhi/d3d12), so the result builds and
+# links but does not render yet.
+name: Windows build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache third-party sources and build tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            third_party
+            .tools
+          key: windows-deps-${{ hashFiles('tools/bootstrap.sh') }}
+
+      - name: Bootstrap (dependencies, Slang, Steam Audio, CMake, Ninja)
+        shell: bash
+        run: tools/bootstrap.sh
+
+      - name: Build
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          set "PATH=%CD%\.tools\venv\Scripts;%PATH%;%ProgramFiles%\LLVM\bin"
+          clang-cl --version || exit /b 1
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl || exit /b 1
+          cmake --build build -- -k 0
+
+      - name: Upload kairn.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: kairn-windows-x64
+          path: |
+            build/kairn.exe
+            build/phonon.dll
+          if-no-files-found: error

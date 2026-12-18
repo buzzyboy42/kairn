@@ -1,4 +1,5 @@
 #include "render/shader_compiler.h"
+#include "platform/os.h"
 
 #include "core/cook.h"
 
@@ -6,7 +7,6 @@
 #include <fstream>
 #include <set>
 #include <sstream>
-#include <sys/wait.h>
 
 namespace fs = std::filesystem;
 
@@ -83,14 +83,11 @@ ShaderResult ShaderCompiler::compile(const fs::path& file, const std::string& ta
     fs::remove(tmp, ec); // never mistake a stale output for a successful compile
     std::string cmd = "\"" + slangc_.string() + "\" \"" + file.string() + "\" -target " + target + " " + kFlags +
                       " -o \"" + tmp.string() + "\" 2>&1";
-    FILE* p = popen(cmd.c_str(), "r");
-    if (!p) {
+    int status = os::run(cmd, r.diagnostics);
+    if (status == -1) {
         r.diagnostics = "failed to launch slangc at " + slangc_.string() + " (run tools/bootstrap.sh)";
         return r;
     }
-    char buf[512];
-    while (fgets(buf, sizeof buf, p)) r.diagnostics += buf;
-    int status = pclose(p);
     if (status != 0 || !fs::exists(tmp, ec)) {
         if (r.diagnostics.empty()) r.diagnostics = "slangc exited with status " + std::to_string(status);
         fs::remove(tmp, ec);
