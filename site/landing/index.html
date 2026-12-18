@@ -20,6 +20,8 @@ a,button{color:inherit;text-decoration:none;transition:color .18s ease-in-out,ba
 button,input{font:inherit;color:inherit;background:none;border:0}
 button,summary{cursor:pointer}
 a:hover,summary:hover{color:var(--red)}
+p a:not(.btn):not(.inline){color:var(--red);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+p a:not(.btn):not(.inline):hover{color:var(--ink)}
 :focus-visible{outline:3px solid var(--red);outline-offset:4px}
 [tabindex="-1"]:focus{outline:none}
 .skip{position:fixed;z-index:5;top:-100px;background:var(--paper);padding:10px}
@@ -186,7 +188,7 @@ M80.3 9.7h4.4V28h-4.4ZM88.4 9.7h4.3v3.5c1-2.4 3.2-4.1 6.7-3.8v4.5c-4.2-.6-6.6 1.
 <circle cx="82.5" cy="4.4" r="2.55"/></svg></a>
 <button id="menu" aria-controls="nav" aria-expanded="false">Menu</button>
 <nav id="nav" aria-label="Main">
-<a href="#how">How it works</a><a href="#inside">What’s inside</a><a href="#roadmap">Roadmap</a>
+<a href="#how">How it works</a><a href="#inside">What’s inside</a><a href="#roadmap">Roadmap</a><a href="https://github.com/buzzyboy42/kairn">GitHub</a>
 <a class="btn" href="#/docs/start">Documentation <svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a>
 </nav>
 <button id="topics" aria-controls="sidebar" aria-expanded="false" hidden>Topics</button>
@@ -195,10 +197,10 @@ M80.3 9.7h4.4V28h-4.4ZM88.4 9.7h4.3v3.5c1-2.4 3.2-4.1 6.7-3.8v4.5c-4.2-.6-6.6 1.
 <div id="home">
 <section class="wrap hero">
 <div>
-<div class="version">v0.1 · In development</div>
+<div class="version">v0.1 · Open source</div>
 <h1>Open worlds,<br><em>by conversation.</em></h1>
 <p>Kairn is a C++ game engine that lets Claude shape terrain, write Luau scripts, and playtest your game as it runs.</p>
-<div class="actions"><a class="btn primary" href="#/docs/start">Read the docs <svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a><a class="btn" href="#inside">What’s inside <svg class="arrow down" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a></div>
+<div class="actions"><a class="btn primary" href="#/docs/start">Read the docs <svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a><a class="btn" href="https://github.com/buzzyboy42/kairn">Source on GitHub <svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a></div>
 </div>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" fill="#22241f" role="img" aria-label="A stone cairn overlooks a winding river and pine-covered ridges beneath a red sun.">
 <defs>
@@ -339,7 +341,7 @@ M80.3 9.7h4.4V28h-4.4ZM88.4 9.7h4.3v3.5c1-2.4 3.2-4.1 6.7-3.8v4.5c-4.2-.6-6.6 1.
 </g></svg>
 </section>
 <section id="roadmap" class="band"><div class="wrap pair road">
-<div><h2>Roadmap</h2><p>Version 0.1 is in development. There’s no public download yet.</p></div>
+<div><h2>Roadmap</h2><p>Version 0.1 is open source under the Apache License 2.0. Build it from <a href="https://github.com/buzzyboy42/kairn">the source on GitHub</a>; prebuilt downloads come later.</p></div>
 <div>
 <div class="row"><span class="state done">Done</span><div><strong>macOS · Metal</strong><small>Build and package signed apps on Apple silicon.</small></div></div>
 <div class="row"><span class="state">Next</span><div><strong>Windows · D3D12</strong><small>A graphics backend and packaging for Windows 10 and 11.</small></div></div>
@@ -356,12 +358,13 @@ M80.3 9.7h4.4V28h-4.4ZM88.4 9.7h4.3v3.5c1-2.4 3.2-4.1 6.7-3.8v4.5c-4.2-.6-6.6 1.
 <div class="eyeline">Documentation · v0.1</div>
 <article class="doc" data-id="start" data-group="Start here" data-title="Getting started">
 <h1>Getting started</h1>
-<p class="sub">These steps assume you have the engine source. There’s no public download yet.</p>
+<p class="sub">These steps build Kairn from <a href="https://github.com/buzzyboy42/kairn">its source on GitHub</a>. Prebuilt downloads come later.</p>
 <h2>Requirements</h2>
 <ul><li>A Mac with Apple silicon and macOS 14 or later. Hardware ray tracing is used where the GPU has it, with software and screen-space paths elsewhere.</li>
 <li>Xcode command line tools. <code>tools/bootstrap.sh</code> installs CMake and Ninja into the repo and fetches pinned third-party sources; no Homebrew needed.</li></ul>
 <h2>Build and run</h2>
-<pre tabindex="0"><code>tools/bootstrap.sh        <span class="c"># once: build tools + pinned dependencies</span>
+<pre tabindex="0"><code>git clone https://github.com/buzzyboy42/kairn.git && cd kairn
+tools/bootstrap.sh        <span class="c"># once: build tools + pinned dependencies</span>
 tools/build.sh            <span class="c"># configure + build → build/kairn</span>
 tools/run.sh              <span class="c"># run projects/sandbox; MCP on http://127.0.0.1:7777/mcp</span>
 tools/run.sh projects/openworld   <span class="c"># the open-world test project</span></code></pre>
@@ -707,8 +710,8 @@ build/kairn --project projects/openworld --join 192.168.1.20</code></pre>
 </main>
 <footer class="wrap foot">
 <a class="logo" href="#/" aria-label="Kairn home"><svg viewBox="0 0 126 32" aria-hidden="true"><use href="#wordmark"/></svg></a>
-<p>A cairn is a stack of stones that marks a trail.</p>
-<a href="#/docs/start">Documentation</a>
+<p>A cairn is a stack of stones that marks a trail. Open source under Apache 2.0, by Mason Buzzell.</p>
+<a href="#/docs/start">Documentation</a><a href="https://github.com/buzzyboy42/kairn">GitHub</a>
 </footer>
 <script>
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]

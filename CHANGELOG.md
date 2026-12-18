@@ -47,7 +47,9 @@ The new [Sunward GT project](projects/sunward/README.md) pairs a Blender-built s
   The run, cook and package scripts work in both the repo and the download.
 - **Fix: two engines on one MCP port.** httplib's `SO_REUSEPORT` let a second engine listen on 7777 too, and
   requests went to either at random. The server now uses `SO_REUSEADDR` only, so a second copy says the port is
-  taken and suggests `--port`. `site/deploy.sh` publishes it. The repo folder is still `~/Desktop/Strata`.
+  taken and suggests `--port`.
+- **Public on GitHub** at https://github.com/buzzyboy42/kairn. The website links to it from the header, the hero,
+  the roadmap, Getting started (which now starts with `git clone`) and the footer. `site/deploy.sh` publishes it. The repo folder is still `~/Desktop/Strata`.
 
 ## M15: multiplayer (2026-12-13)
 
