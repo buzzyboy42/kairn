@@ -20,6 +20,12 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
 
+# Windows: every library links the DLL C runtime (/MD); Jolt and Luau would otherwise pick the static one (/MT)
+# and the link fails with a RuntimeLibrary mismatch.
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+set(USE_STATIC_MSVC_RUNTIME_LIBRARY OFF CACHE BOOL "" FORCE)
+set(LUAU_STATIC_CRT OFF CACHE BOOL "" FORCE)
+
 set(TP ${CMAKE_SOURCE_DIR}/third_party)
 if(NOT EXISTS ${TP}/SDL)
   message(FATAL_ERROR "third_party is missing. Run tools/bootstrap.sh first.")
