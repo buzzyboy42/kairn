@@ -41,7 +41,8 @@ person), F1 (free fly camera: hold right mouse to look), Tab (the editor; see [d
 | Folder | What lives there |
 |---|---|
 | `engine/core` | logging (ring buffer the MCP tools read), job system, file watcher, main-thread queue, math, cooked-file helpers (`cook.h`: hash, file stamps, binary writer/reader) |
-| `engine/rhi` | graphics API abstraction; `rhi/metal` is the only Metal/Objective-C++ code |
+| `engine/rhi` | graphics API abstraction; `rhi/metal` is the only Metal/Objective-C++ code; `rhi/d3d12` is Windows (M8) |
+| `engine/platform` | OS calls with macOS and Windows versions (`os.h`) |
 | `engine/render` | renderer (sky, shadows, PBR, TAAU, post), probe GI (`gi.cpp`, `gi.h`), reflections (`reflections.cpp`), weather passes (`weather.cpp`: clouds, volumetric fog, rain) and cloud noise (`cloud_noise.cpp`), water surfaces and the under-water view (`water.cpp`), Slang compiler wrapper, Dear ImGui drawing (`ui_draw.cpp`) |
 | `engine/assets` | model import (glTF, FBX, OBJ), primitives, LODs, textures (mips and BC compression in `textures.cpp`), cooked model files (`readCooked`/`writeCooked`), collision geometry; generated models (`setGenerated`); building meshes (`building.cpp`) |
 | `engine/ai` | navigation (Recast navmesh tiles, DetourCrowd steering, `nav.cpp`), the ambient population (`population.cpp`) and hearing (`senses.cpp`: noises NPCs hear); the brain runtime is Luau in `engine/script/ai_runtime.inc` |
@@ -87,7 +88,10 @@ ImGui draw lists last, on the display image). The MCP `play` tool calls the same
 - **Errors say where, what and how to fix**: `world/scene.json: entity 'crate': unknown prop 'colour' (valid: ...)`.
 - **The MCP thread never blocks the main thread** without a timeout; tool bodies that touch engine state run through
   `mainQueue.call(..., timeout)`.
-- **No platform code outside `rhi/<backend>` and `app`.** Windows/D3D12 comes later and should only add files.
+- **No platform code outside `rhi/<backend>`, `platform` and `app`.** `engine/platform/os.h` holds the few OS calls
+  (process id, running slangc, UTC time) with macOS and Windows versions. Windows builds on GitHub Actions on every
+  push (`.github/workflows/windows.yml`, clang-cl + Ninja); `engine/rhi/d3d12` is a placeholder until M8's Direct3D
+  12 backend is written, so kairn.exe links but stops at startup with "no graphics device".
 - **Units**: meters, kilograms, seconds, degrees in text formats, photometric light units (lux, cd/m²).
 - **Coordinates**: right-handed, +Y up, cameras and characters face -Z. Matrices are column-major. Depth is
   reverse-Z.
@@ -437,5 +441,5 @@ There is no unit test suite yet; changes are checked against the running engine:
 Set `character.shoulder` on a player with a follow camera. Input shaping and the camera boom live in
 `engine/game/gameplay.cpp`. The fixed physics step consumes crouch edges, checks standing clearance
 and resolves velocity after collisions in `engine/physics/physics.cpp`. The Updraft script passes the
-resulting stance and vertical speed to its animation graph. Run the [course checks](projects/updraft/README.md)
+resulting stance and vertical speed to its animation graph. Run the course checks
 after changing those paths.

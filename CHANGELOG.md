@@ -3,13 +3,27 @@
 What changed in each milestone, written for the people working on Kairn. The roadmap is in [PLAN.md](PLAN.md);
 how the code fits together is in [DEVELOPING.md](DEVELOPING.md).
 
+## Windows build on GitHub Actions (M8 groundwork, 2026-12-17)
+
+Kairn has no Windows PC to test on yet, so the first step of M8 is a build that runs on GitHub's Windows machines on
+every push: anything that only compiles on macOS shows up straight away.
+
+- `.github/workflows/windows.yml`: `tools/bootstrap.sh` under Git Bash, then CMake with clang-cl and Ninja, and
+  `kairn.exe` with `phonon.dll` as a downloadable artifact.
+- CMake: Objective-C++ and the Apple frameworks only on macOS; MSVC-style flags, Winsock for ENet and Steam Audio's
+  Windows library on Windows.
+- `tools/bootstrap.sh` fetches the Windows builds of Slang and Steam Audio there, and unzips with Python.
+- `engine/platform/os.h`: the process id, running the shader compiler and UTC time, which used POSIX-only calls.
+- `engine/rhi/d3d12`: a placeholder for the Direct3D 12 backend. kairn.exe links but stops at startup with "no
+  graphics device" until it is written.
+
 ## Updraft movement course
 
-- [Updraft](projects/updraft/README.md) adds a movement course and a rigged player with 12 retargeted movement clips. The original courier remains available.
+- Updraft adds a movement course and a rigged player with 12 retargeted movement clips. The original courier remains available.
 - Players can opt into a shoulder camera, forward sprint, air steering and a crouch that checks headroom.
   Other projects retain their existing movement mode.
 - Updraft now keeps the elbows bent during jumps, leans into turns and shifts the shoulder view smoothly
-  into focus. A [framing check](projects/updraft/tools/check_framing.py) measures the sprint and camera transitions.
+  into focus. A framing check measures the sprint and camera transitions.
 - Updraft uses the supplied Ch20 player with the same 12 movement clips fitted to its 65-joint rig.
 
 ## Sunward GT racing and cockpit views
@@ -20,7 +34,7 @@ how the code fits together is in [DEVELOPING.md](DEVELOPING.md).
 
 ## Sunward GT first drive (2026-12-14)
 
-The new [Sunward GT project](projects/sunward/README.md) pairs a Blender-built sports coupe with a coastal road network, five places to discover and a timed circuit. Its scripted lap test checks all 14 gates and verifies that the player can take control again.
+The new Sunward GT project pairs a Blender-built sports coupe with a coastal road network, five places to discover and a timed circuit. Its scripted lap test checks all 14 gates and verifies that the player can take control again.
 
 ## The engine is now Kairn; website (2026-12-14)
 

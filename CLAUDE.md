@@ -135,7 +135,9 @@ The `kairn` MCP server (see `.mcp.json`) is only up while the engine is running.
 ## Layout
 
 - `engine/core` logging, jobs, file watching, main-thread queue, cooked-file helpers (`cook.h`)
-- `engine/rhi` graphics API abstraction; `engine/rhi/metal` is the only place Metal code may live
+- `engine/rhi` graphics API abstraction; `engine/rhi/metal` is the only place Metal code may live;
+  `engine/rhi/d3d12` is the Windows backend (M8, a placeholder for now)
+- `engine/platform` the few OS calls with per-platform versions (`os.h`)
 - `engine/render` renderer + Slang shader compiler; probe GI in `gi.cpp`, reflections in `reflections.cpp`, clouds/fog/rain in
   `weather.cpp`, depth of field and motion blur in `lens.cpp` (docs/lighting.md); weather state in `engine/world/world.cpp` (`Environment::advance`)
 - `engine/assets` model import (glTF, FBX/OBJ), primitives, LODs, textures (mips + BC compression: `textures.cpp`),
@@ -184,4 +186,7 @@ The `kairn` MCP server (see `.mcp.json`) is only up while the engine is running.
   current when the structure or extension steps change.
 - Entity fields are parsed only in `engine/world/props.cpp`. Scene files, Luau and MCP tools all go through it.
 - Never block the main thread from the MCP thread without a timeout.
-- Portability: no platform code outside `rhi/<backend>` and `app`.
+- Portability: no platform code outside `rhi/<backend>`, `platform` and `app`. OS calls the C++ library and SDL lack
+  (process id, running a command, UTC time) go in `engine/platform/os.cpp` with a macOS and a Windows version.
+  The Windows build on GitHub Actions (`.github/workflows/windows.yml`) compiles every push: check it after
+  pushing (`gh run list`).

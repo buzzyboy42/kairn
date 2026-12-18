@@ -54,7 +54,9 @@ bool importFbx(const fs::path& file, ModelData& out, std::string& error) {
     opts.target_unit_meters = 1.0f;
     opts.generate_missing_normals = true;
     ufbx_error uerr;
-    ufbx_scene* scene = ufbx_load_file(file.c_str(), &opts, &uerr);
+    // ufbx takes a UTF-8 path on every platform (fs::path is UTF-16 on Windows).
+    std::u8string path8 = file.u8string();
+    ufbx_scene* scene = ufbx_load_file((const char*)path8.c_str(), &opts, &uerr);
     if (!scene) {
         char buf[1024];
         ufbx_format_error(buf, sizeof buf, &uerr);

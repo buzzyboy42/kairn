@@ -38,7 +38,9 @@ jobs:
         shell: cmd
         run: |
           for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
-          set "PATH=%CD%\.tools\venv\Scripts;%PATH%;%ProgramFiles%\LLVM\bin"
+          rem Visual Studio's own clang-cl: its C++ library needs a Clang at least as new as the one it ships with.
+          set "PATH=%VSINSTALLDIR%VC\Tools\Llvm\x64\bin;%CD%\.tools\venv\Scripts;%PATH%"
+          where clang-cl
           clang-cl --version || exit /b 1
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl || exit /b 1
           cmake --build build -- -k 0
