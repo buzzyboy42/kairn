@@ -73,9 +73,10 @@ jobs:
           stop
           head -1 smoke/debug-status.txt || true
 
-          # 2. Without it: a screenshot.
+          # 2. Without it: a screenshot. With temporal upscaling a capture renders 12 frames to converge, about 15 s
+          #    on WARP; with it off, 2.
           start smoke/engine.log
-          "$PY" tools/mcp_call.py run '{"code": "audio.settings({mute = true})"}' || true
+          "$PY" tools/mcp_call.py run '{"code": "audio.settings({mute = true}); render.settings({upscaler = \"off\"})"}' || true
           for i in 1 2 3 4 5; do
             "$PY" tools/mcp_call.py look '{"width": 640}' --image smoke/sandbox.jpg && break
             sleep 5
