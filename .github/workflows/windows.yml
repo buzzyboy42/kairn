@@ -48,6 +48,7 @@ jobs:
         shell: bash
         env:
           KAIRN_D3D12_WARP: "1"
+          KAIRN_D3D12_DEBUG: "1"
         run: |
           PY=.tools/venv/Scripts/python.exe
           mkdir -p smoke
@@ -68,6 +69,9 @@ jobs:
           echo "--- engine log (tail) ---"
           tail -n 80 smoke/engine.log || true
           test -s smoke/sandbox.jpg
+          # Every pipeline must compile and the debug layer must stay quiet.
+          if grep -E "shaders error|pipeline '.*' failed" smoke/status.txt smoke/engine.log; then exit 1; fi
+          if grep -E "\[[ 0-9.]+ E d3d12\]" smoke/engine.log; then echo "Direct3D debug layer errors"; exit 1; fi
 
       - name: Package the engine (Kairn-<version>-windows.zip)
         shell: bash

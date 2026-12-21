@@ -1251,7 +1251,8 @@ SamplerHandle D3D12Device::createSampler(const SamplerDesc& d) {
 bool D3D12Device::compile(const std::string& source, const std::string& entry, const wchar_t* profile,
                           ComPtr<IDxcBlob>& out, std::string& error) {
     std::wstring e = widen(entry);
-    const wchar_t* args[] = {L"-E", e.c_str(), L"-T", profile, L"-HV", L"2021", L"-O3", L"-Qstrip_reflect",
+    // HLSL 2018: Slang writes per-component ternaries on vectors, which 2021 rejects.
+    const wchar_t* args[] = {L"-E", e.c_str(), L"-T", profile, L"-HV", L"2018", L"-O3", L"-Qstrip_reflect",
                              L"-Wno-ignored-attributes"};
     DxcBuffer buf{source.data(), source.size(), DXC_CP_UTF8};
     ComPtr<IDxcResult> result;
