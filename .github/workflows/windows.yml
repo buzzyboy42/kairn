@@ -1,6 +1,5 @@
 # Builds Kairn for Windows (x64, clang-cl + Ninja) on every push, so code that only compiles on macOS is caught
-# early. Milestone M8: the Direct3D 12 backend is still a placeholder (engine/rhi/d3d12), so the result builds and
-# links but does not render yet.
+# early, then runs the sandbox on Direct3D 12 with WARP (the runner has no GPU) and keeps a screenshot of it.
 name: Windows build
 
 on:
@@ -45,11 +44,47 @@ jobs:
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl || exit /b 1
           cmake --build build -- -k 0
 
+      - name: Smoke test (sandbox on WARP)
+        shell: bash
+        env:
+          KAIRN_D3D12_WARP: "1"
+        run: |
+          PY=.tools/venv/Scripts/python.exe
+          mkdir -p smoke
+          ./build/kairn.exe --project projects/sandbox --width 960 --height 540 > smoke/engine.log 2>&1 &
+          PID=$!
+          # WARP compiles every shader on the CPU: give the first frame a few minutes.
+          for i in $(seq 1 150); do
+            "$PY" tools/mcp_call.py status > smoke/status.txt 2>/dev/null && break
+            kill -0 $PID 2>/dev/null || { echo "the engine exited"; break; }
+            sleep 2
+          done
+          cat smoke/status.txt || true
+          "$PY" tools/mcp_call.py run '{"code": "audio.settings({mute = true})"}' || true
+          "$PY" tools/mcp_call.py look '{"width": 960}' --image smoke/sandbox.jpg || true
+          "$PY" tools/mcp_call.py logs > smoke/logs.txt 2>&1 || true
+          kill $PID 2>/dev/null || true
+          sleep 2
+          echo "--- engine log (tail) ---"
+          tail -n 80 smoke/engine.log || true
+          test -s smoke/sandbox.jpg
+
+      - name: Upload smoke test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kairn-windows-smoke
+          path: smoke
+          if-no-files-found: ignore
+
       - name: Upload kairn.exe
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: kairn-windows-x64
           path: |
             build/kairn.exe
             build/phonon.dll
+            build/dxcompiler.dll
+            build/dxil.dll
           if-no-files-found: error

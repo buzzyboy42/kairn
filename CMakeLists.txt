@@ -172,4 +172,23 @@ elseif(WIN32)
   target_link_libraries(kairn PRIVATE ${TP}/steamaudio/lib/windows-x64/phonon.lib)
   add_custom_command(TARGET kairn POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different
     ${TP}/steamaudio/lib/windows-x64/phonon.dll $<TARGET_FILE_DIR:kairn>)
+  # Direct3D 12. Shaders are compiled to DXIL at run time by DXC: dxcompiler.dll and dxil.dll (which signs the DXIL)
+  # come from the Windows SDK and are copied next to kairn.exe.
+  target_link_libraries(kairn PRIVATE d3d12 dxgi dxguid)
+  set(_kairn_sdk_bin "$ENV{WindowsSdkVerBinPath}")
+  if(_kairn_sdk_bin AND EXISTS "${_kairn_sdk_bin}/x64/dxcompiler.dll")
+    set(KAIRN_DXC_DIR "${_kairn_sdk_bin}/x64")
+  else()
+    file(GLOB _kairn_dxc "$ENV{ProgramFiles\(x86\)}/Windows Kits/10/bin/10.*/x64/dxcompiler.dll")
+    list(SORT _kairn_dxc COMPARE NATURAL)
+    list(POP_BACK _kairn_dxc _kairn_dxc_newest)
+    if(NOT _kairn_dxc_newest)
+      message(FATAL_ERROR "dxcompiler.dll not found in the Windows SDK (hint: install the Windows 10/11 SDK with "
+                          "Visual Studio, or configure from a Developer Command Prompt)")
+    endif()
+    get_filename_component(KAIRN_DXC_DIR "${_kairn_dxc_newest}" DIRECTORY)
+  endif()
+  message(STATUS "DXC from ${KAIRN_DXC_DIR}")
+  add_custom_command(TARGET kairn POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${KAIRN_DXC_DIR}/dxcompiler.dll" "${KAIRN_DXC_DIR}/dxil.dll" $<TARGET_FILE_DIR:kairn>)
 endif()
