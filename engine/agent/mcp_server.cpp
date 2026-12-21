@@ -1,4 +1,5 @@
 #include "agent/mcp_server.h"
+#include "platform/os.h"
 
 #include "core/log.h"
 
@@ -104,8 +105,8 @@ bool McpServer::start(const std::string& host, int port) {
     svr.Delete("/mcp", [](const httplib::Request&, httplib::Response& res) { res.status = 405; });
 
     // httplib's default sets SO_REUSEPORT, which lets a second engine listen on the same port and take half the
-    // requests. SO_REUSEADDR alone still allows a quick restart but refuses a port another engine is using.
-    svr.set_socket_options([](socket_t sock) { httplib::set_socket_opt(sock, SOL_SOCKET, SO_REUSEADDR, 1); });
+    // requests. os::exclusiveBind refuses a port another engine is using but still allows a quick restart.
+    svr.set_socket_options([](socket_t sock) { os::exclusiveBind((uintptr_t)sock); });
     if (!svr.bind_to_port(host, port)) {
         log::error("mcp", "could not bind {}:{}: another engine is using it (hint: --port {} for a second copy). MCP "
                           "disabled.", host, port, port + 1);

@@ -585,9 +585,8 @@ bool D3D12Device::init(SDL_Window* window, std::string& error) {
     bool warp = SDL_getenv("KAIRN_D3D12_WARP") != nullptr;
     for (UINT i = 0; !warp && !device_; ++i) {
         ComPtr<IDXGIAdapter1> a;
-        if (factory_->EnumAdapterByGpuPreference(i, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, IID_PPV_ARGS(&a)) ==
-            DXGI_ERROR_NOT_FOUND)
-            break;
+        if (FAILED(factory_->EnumAdapterByGpuPreference(i, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, IID_PPV_ARGS(&a))))
+            break; // DXGI_ERROR_NOT_FOUND: no more adapters
         DXGI_ADAPTER_DESC1 d;
         a->GetDesc1(&d);
         if (d.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) continue;
@@ -800,7 +799,8 @@ float4 fsMip(V i) : SV_Target { return src.SampleLevel(linearClamp, i.uv, 0); }
 }
 
 D3D12Device::~D3D12Device() {
-    if (queue_ && fence_) waitIdle();
+    if (!queue_ || !fence_) return; // setup failed early: nothing was submitted
+    waitIdle();
     reclaim();
     for (Arena* a : freeArenas_) delete a;
     if (fenceEvent_) CloseHandle(fenceEvent_);
@@ -1007,8 +1007,10 @@ TextureHandle D3D12Device::createTexture(const TextureDesc& d) {
     if (is3d) mips = 1;
     D3D12_RESOURCE_DESC rd{};
     rd.Dimension = is3d ? D3D12_RESOURCE_DIMENSION_TEXTURE3D : D3D12_RESOURCE_DIMENSION_TEXTURE2D;
-    rd.Width = d.width;
-    rd.Height = d.height;
+    // D3D12 wants a block-compressed texture's top level in whole 4x4 blocks (Metal doesn't): round up. The extra
+    // texels stay empty; uploads copy what fits.
+    rd.Width = bc ? (d.width + 3) & ~3u : d.width;
+    rd.Height = bc ? (d.height + 3) & ~3u : d.height;
     rd.DepthOrArraySize = (UINT16)(is3d ? d.depth : 1);
     rd.MipLevels = (UINT16)mips;
     rd.Format = resourceFormat(d.format);
@@ -1113,7 +1115,19 @@ void D3D12Device::copyTextureLevel(TextureHandle src, uint32_t srcLevel, Texture
     from.SubresourceIndex = srcLevel;
     D3D12_TEXTURE_COPY_LOCATION to{d->res.Get(), D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX, {}};
     to.SubresourceIndex = dstLevel;
-    cl->CopyTextureRegion(&to, 0, 0, 0, &from, nullptr);
+    // Levels match in size, unless block-compressed top levels were rounded up differently (createTexture): then copy
+    // the whole blocks both have.
+    D3D12_RESOURCE_DESC sd = s->res->GetDesc(), dd = d->res->GetDesc();
+    uint32_t sw = std::max<uint32_t>(1, (uint32_t)(sd.Width >> srcLevel)), sh = std::max(1u, sd.Height >> srcLevel);
+    uint32_t dw = std::max<uint32_t>(1, (uint32_t)(dd.Width >> dstLevel)), dh = std::max(1u, dd.Height >> dstLevel);
+    if (sw == dw && sh == dh) {
+        cl->CopyTextureRegion(&to, 0, 0, 0, &from, nullptr);
+    } else {
+        uint32_t w = std::min(sw, dw), h = std::min(sh, dh);
+        if (isBlockCompressed(s->format)) w &= ~3u, h &= ~3u;
+        D3D12_BOX box{0, 0, 0, w, h, 1};
+        if (w && h) cl->CopyTextureRegion(&to, 0, 0, 0, &from, &box);
+    }
     for (auto& x : b) std::swap(x.Transition.StateBefore, x.Transition.StateAfter);
     cl->ResourceBarrier(2, b);
 }

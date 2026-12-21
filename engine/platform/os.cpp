@@ -2,8 +2,10 @@
 
 #include <cstdio>
 #ifdef _WIN32
+#include <winsock2.h>
 #include <process.h>
 #else
+#include <sys/socket.h>
 #include <unistd.h>
 #endif
 
@@ -32,6 +34,15 @@ int run(const std::string& command, std::string& output) {
     return _pclose(p);
 #else
     return pclose(p);
+#endif
+}
+
+void exclusiveBind(uintptr_t socket) {
+    int one = 1;
+#ifdef _WIN32
+    setsockopt((SOCKET)socket, SOL_SOCKET, SO_EXCLUSIVEADDRUSE, (const char*)&one, sizeof one);
+#else
+    setsockopt((int)socket, SOL_SOCKET, SO_REUSEADDR, &one, sizeof one);
 #endif
 }
 

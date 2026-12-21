@@ -62,6 +62,8 @@ for f in "$ROOT"/build/cooked/shaders/*.metal; do
   [[ "$base" =~ ^[^.]+\.metal$ ]] && cp "$f" "$C/Resources/cooked/shaders/"
 done
 printf '{"project": "%s", "version": "%s"}\n' "$NAME" "$VERSION" > "$C/Resources/game.json"
+# The oldest macOS the engine binary runs on (its LC_BUILD_VERSION), so Finder refuses older systems with a clear message.
+MINOS=$(otool -l "$KAIRN" | awk '/LC_BUILD_VERSION/{f=1} f && $1=="minos"{print $2; exit}')
 cat > "$C/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -74,7 +76,7 @@ cat > "$C/Info.plist" <<PLIST
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$VERSION</string>
-  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSMinimumSystemVersion</key><string>${MINOS:-26.0}</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.games</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSSupportsAutomaticGraphicsSwitching</key><true/>

@@ -69,6 +69,26 @@ jobs:
           tail -n 80 smoke/engine.log || true
           test -s smoke/sandbox.jpg
 
+      - name: Package the engine (Kairn-<version>-windows.zip)
+        shell: bash
+        env:
+          KAIRN_D3D12_WARP: "1"
+        run: |
+          tools/release_windows.sh
+          # The packaged copy must work on its own: cook the sandbox with its bundled slangc and DLLs.
+          D=$(ls -d dist/Kairn-*-windows)
+          "$D/bin/kairn.exe" --project "$D/projects/sandbox" --cook > smoke/package-cook.log 2>&1 || { tail -40 smoke/package-cook.log; exit 1; }
+          tail -n 3 smoke/package-cook.log
+          rm -rf "$D/build"
+
+      - name: Upload the Windows download
+        uses: actions/upload-artifact@v4
+        with:
+          name: kairn-windows-download
+          path: dist/Kairn-*-windows.zip
+          if-no-files-found: error
+          compression-level: 0
+
       - name: Upload smoke test results
         if: always()
         uses: actions/upload-artifact@v4

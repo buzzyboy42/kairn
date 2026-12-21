@@ -84,7 +84,7 @@ The script:
      which are cooked.
    - `Contents/Resources/engine/data/`: fonts, base styles, the launcher and the cinematic overlay.
    - `Contents/Resources/cooked/`: the project's cooked files, and the latest build of each shader.
-3. Writes Info.plist: title, `com.kairn.<name>`, version, macOS 14 or later, games category.
+3. Writes Info.plist: title, `com.kairn.<name>`, version, macOS 26 or later (what the engine is built for), games category.
 4. Signs Steam Audio, then the app, and checks it with `codesign --verify --deep --strict`.
 
 `project.json` can set `"title"` (the app's and window's name) and `"version"`.
@@ -135,7 +135,13 @@ For a public release, sign with a **Developer ID Application** certificate and n
     tools/release.sh --sign "Developer ID Application: <Name> (<TEAMID>)" --notarize kairn --demo
 
 The engine zip is notarized (a zip can't be stapled; Gatekeeper checks online). The demo app is notarized and
-stapled. Upload both zips to the GitHub release.
+stapled. Upload both zips to the GitHub release. Only projects tracked in git go into the zip: anything else in
+`projects/` is someone's own work and stays out.
+
+**Windows.** `tools/release_windows.sh` (Git Bash, after a build) makes `dist/Kairn-<version>-windows.zip` the same
+way: `bin/kairn.exe` with `phonon.dll`, `dxcompiler.dll` and `dxil.dll`, `slang/bin/slangc.exe` and its DLLs, and the
+rest as on macOS. The Windows workflow runs it on every push, checks that the unzipped folder cooks the sandbox with
+its own shader compiler, and keeps the zip as the `kairn-windows-download` artifact: attach that to the release.
 
 ## For engine work
 
@@ -143,7 +149,8 @@ stapled. Upload both zips to the GitHub release.
   - `kCookVersion` in `engine/assets/assets.cpp` for the model layout or what `prepare()` produces (meshes, LODs,
     texture building in `engine/assets/textures.cpp`);
   - `kNoiseVersion` in `engine/terrain/terrain.cpp` for the terrain generator.
-  Shader keys hash their sources, so shaders need no version.
+  Shader keys hash their sources, so shaders need no version (except the HLSL post-processing for Direct3D 12:
+  bump the `prepare-N` suffix in `engine/render/shader_compiler.cpp` when `prepareHlsl` changes).
 - Shared pieces are in `engine/core/cook.h`: a content hash, file stamps, the binary writer and reader, and files
   written atomically.
 - In a packaged game (`cook::setShipping(true)`, M12c), cooked files are used even though their sources aren't

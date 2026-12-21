@@ -395,7 +395,7 @@ M80.3 9.7h4.4V28h-4.4ZM88.4 9.7h4.3v3.5c1-2.4 3.2-4.1 6.7-3.8v4.5c-4.2-.6-6.6 1.
 <h1>Getting started</h1>
 <p class="sub">These steps build Kairn from <a href="https://github.com/buzzyboy42/kairn">its source on GitHub</a>. Prebuilt downloads come later.</p>
 <h2>Requirements</h2>
-<ul><li>A Mac with Apple silicon and macOS 14 or later. Hardware ray tracing is used where the GPU has it, with software and screen-space paths elsewhere.</li>
+<ul><li>A Mac with Apple silicon and macOS 26 or later. Hardware ray tracing is used where the GPU has it, with software and screen-space paths elsewhere.</li>
 <li>Xcode command line tools. <code>tools/bootstrap.sh</code> installs CMake and Ninja into the repo and fetches pinned third-party sources; no Homebrew needed.</li></ul>
 <h2>Build and run</h2>
 <pre tabindex="0"><code>git clone https://github.com/buzzyboy42/kairn.git && cd kairn
@@ -732,7 +732,7 @@ build/kairn --project projects/openworld --join 192.168.1.20</code></pre>
 <p class="sub">Mac today, Windows next.</p>
 <table>
 <tr><th>Platform</th><th>Status</th></tr>
-<tr><td>macOS 14+, Apple silicon</td><td>Complete: Metal backend, MetalFX, hardware ray tracing where available, packaged signed apps.</td></tr>
+<tr><td>macOS 26+, Apple silicon</td><td>Complete: Metal backend, MetalFX, hardware ray tracing where available, packaged signed apps.</td></tr>
 <tr><td>Windows 10/11</td><td>Next (M8): a D3D12 backend behind the same RHI, DXR ray tracing, a Windows package. The plan is to build and test on a Windows PC.</td></tr>
 <tr><td>Linux, consoles</td><td>Later, behind the same seams.</td></tr>
 </table>

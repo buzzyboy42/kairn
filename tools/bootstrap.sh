@@ -95,4 +95,24 @@ if [ ! -f "$TP/enet/include/enet/enet.h" ]; then
   rm -rf "$TMP"
 fi
 
+# --- DXC, the DirectX shader compiler (Windows only): the Direct3D 12 backend compiles HLSL to DXIL with
+# dxcompiler.dll (LLVM licence) and signs it with dxil.dll (Microsoft licence that allows redistribution). Both ship
+# next to kairn.exe; the headers are kept for the build.
+DXC_TAG="v1.10.2611"
+DXC_ZIP="dxc_2026_11_26.zip"
+DXC_SHA="c3a3a2ae487b80907671eb2b141749a875fe316f50de228d1bf20eb96374f113"
+if [ "$WINDOWS" = 1 ] && [ ! -f "$TP/dxc/bin/dxcompiler.dll" ]; then
+  echo "==> dxc $DXC_TAG (32 MB download; only the two DLLs, headers and licences are kept)"
+  TMP="$(mktemp -d)"
+  curl -fsSL -o "$TMP/dxc.zip" "https://github.com/microsoft/DirectXShaderCompiler/releases/download/$DXC_TAG/$DXC_ZIP"
+  [ "$(sha256 "$TMP/dxc.zip")" = "$DXC_SHA" ] || { echo "dxc download checksum mismatch"; exit 1; }
+  unzip_to "$TMP/dxc.zip" "$TMP/x"
+  mkdir -p "$TP/dxc/bin" "$TP/dxc/inc"
+  cp "$TMP/x/bin/x64/dxcompiler.dll" "$TMP/x/bin/x64/dxil.dll" "$TP/dxc/bin/" \
+    || { echo "dxc: unexpected archive layout:"; find "$TMP/x" -maxdepth 3 | head -40; exit 1; }
+  cp "$TMP"/x/inc/*.h "$TP/dxc/inc/"
+  find "$TMP/x" -maxdepth 1 -iname 'license*' -exec cp {} "$TP/dxc/" \;
+  rm -rf "$TMP"
+fi
+
 echo "Bootstrap complete. Build with: tools/build.sh"

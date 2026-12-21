@@ -13,6 +13,7 @@ sits. Binary releases bundle the full licence texts (`tools/notices.sh` collects
 | [Recast & Detour](https://github.com/recastnavigation/recastnavigation) | navigation meshes, crowds | zlib |
 | [Slang](https://github.com/shader-slang/slang) | shader compiler (prebuilt) | Apache-2.0 WITH LLVM-exception |
 | [Steam Audio](https://github.com/ValveSoftware/steam-audio) | 3D sound (prebuilt) | Apache-2.0 |
+| [DXC](https://github.com/microsoft/DirectXShaderCompiler) | Windows only: compiles shaders to DXIL (prebuilt dxcompiler.dll, dxil.dll) | LLVM Release License (dxcompiler.dll); Microsoft licence permitting redistribution (dxil.dll) |
 | [miniaudio](https://github.com/mackron/miniaudio) | audio device and mixing | public domain (Unlicense) or MIT-0 |
 | [RmlUi](https://github.com/mikke89/RmlUi) | game UI | MIT |
 | [FreeType](https://freetype.org) | font rendering for RmlUi | FreeType License (BSD-style) |
