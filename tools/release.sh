@@ -44,7 +44,11 @@ cp "$TP/slang/bin/slangc" "$D/slang/bin/"
 cp -R "$TP"/slang/lib/libslang-compiler.* "$TP"/slang/lib/libslang-glsl-module-* "$TP"/slang/lib/libslang-glslang-* \
   "$TP"/slang/lib/slang-standard-module-* "$D/slang/lib/"
 rsync -a --exclude '.DS_Store' "$ROOT/data" "$ROOT/shaders" "$ROOT/docs" "$D/"
-rsync -a --exclude '.DS_Store' --exclude 'saves/' "$ROOT/projects" "$D/"
+# Only the projects in git: anything else in projects/ is someone's own (or private) work and never ships.
+mkdir -p "$D/projects"
+for p in $(git -C "$ROOT" ls-files projects | cut -d/ -f2 | sort -u); do
+  rsync -a --exclude '.DS_Store' --exclude 'saves/' "$ROOT/projects/$p" "$D/projects/"
+done
 cp "$ROOT"/tools/{run.sh,cook.sh,package.sh,mcp_call.py,notices.sh} "$D/tools/"
 cp "$ROOT"/{README.md,LICENSE,NOTICE,THIRD_PARTY_NOTICES.md,CHANGELOG.md,CLAUDE.md,AGENTS.md,.mcp.json} "$D/"
 "$ROOT/tools/notices.sh" "$D/THIRD_PARTY_LICENSES.txt" > /dev/null
@@ -54,7 +58,12 @@ cat > "$D/START_HERE.md" <<EOF
 
 Kairn is an open-world game engine you build with Claude (or another AI) through MCP. Docs: https://buzzcloud.win/kairn/
 
-Needs a Mac with Apple silicon and macOS 14 or later. Nothing else to install.
+Needs a Mac with Apple silicon and macOS 26 or later. Nothing else to install.
+
+This build is not notarized by Apple yet. If macOS refuses to run it ("cannot verify the developer"), clear the
+download flag once, in Terminal, in this folder:
+
+    xattr -dr com.apple.quarantine .
 
     tools/run.sh                       # the sample project; MCP on http://127.0.0.1:7777/mcp
     tools/run.sh projects/openworld    # the open-world test project
@@ -78,7 +87,8 @@ sign "$D/bin/kairn"
 codesign --verify --strict "$D/bin/kairn" "$D/slang/bin/slangc"
 
 echo "== zip"
-( cd "$OUT" && ditto -c -k --keepParent "$NAME" "$NAME.zip" )
+# No resource forks or extended attributes: they turn into stray ._ files when unzipped anywhere but Finder.
+( cd "$OUT" && ditto -c -k --norsrc --noextattr --keepParent "$NAME" "$NAME.zip" )
 if [[ -n "$PROFILE" ]]; then
   echo "== notarize $NAME.zip"
   xcrun notarytool submit "$OUT/$NAME.zip" --keychain-profile "$PROFILE" --wait
