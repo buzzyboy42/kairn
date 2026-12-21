@@ -69,6 +69,8 @@ jobs:
             sleep 10
           done
           "$PY" tools/mcp_call.py logs > smoke/logs.txt 2>&1 || true
+          "$PY" tools/mcp_call.py status > smoke/status-after.txt 2>&1 || true
+          head -1 smoke/status-after.txt || true
           kill $PID 2>/dev/null || true
           sleep 2
           echo "--- engine log (tail) ---"

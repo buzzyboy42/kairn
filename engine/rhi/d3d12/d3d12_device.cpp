@@ -32,6 +32,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cfloat>
 #include <cmath>
 #include <cstdio>
@@ -824,7 +825,10 @@ void D3D12Device::checkRemoved(HRESULT hr, const char* what) {
 void D3D12Device::wait(uint64_t value) {
     if (fence_->GetCompletedValue() >= value) return;
     fence_->SetEventOnCompletion(value, fenceEvent_);
-    WaitForSingleObject(fenceEvent_, INFINITE);
+    // Say so when the GPU takes far longer than a frame: a hang shows in the log instead of as a silent stall.
+    for (int s = 5; WaitForSingleObject(fenceEvent_, 5000) == WAIT_TIMEOUT; s += 5)
+        log::warn("rhi", "still waiting for the GPU after {} s (fence {}, reached {}; hint: KAIRN_D3D12_DEBUG=1)", s,
+                  value, fence_->GetCompletedValue());
 }
 
 void D3D12Device::reclaim() {
@@ -1570,8 +1574,11 @@ void D3D12Device::endFrame() {
     }
     uint64_t v = submit(frameCmd_, true);
     frameRing_.marks.push_back({v, frameRing_.head});
+    auto t0 = std::chrono::steady_clock::now();
     HRESULT hr = swap_->Present(1, 0);
     checkRemoved(hr, "Present");
+    float presentMs = std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    if (presentMs > 1000) log::warn("rhi", "Present took {:.0f} ms (frame {})", presentMs, frameCount_);
     frameFence_[slot] = signal(); // after Present, so reusing this slot's allocator also waits for the flip
     textures_[1].res.Reset();
     frameOpen_ = false;
