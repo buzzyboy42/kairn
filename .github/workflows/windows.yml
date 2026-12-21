@@ -52,7 +52,7 @@ jobs:
         run: |
           PY=.tools/venv/Scripts/python.exe
           mkdir -p smoke
-          ./build/kairn.exe --project projects/sandbox --width 960 --height 540 > smoke/engine.log 2>&1 &
+          ./build/kairn.exe --project projects/sandbox --width 640 --height 360 > smoke/engine.log 2>&1 &
           PID=$!
           # WARP compiles every shader on the CPU: give the first frame a few minutes.
           for i in $(seq 1 150); do
@@ -62,7 +62,12 @@ jobs:
           done
           cat smoke/status.txt || true
           "$PY" tools/mcp_call.py run '{"code": "audio.settings({mute = true})"}' || true
-          "$PY" tools/mcp_call.py look '{"width": 960}' --image smoke/sandbox.jpg || true
+          # WARP with the debug layer draws a frame in about a second: a capture can miss the engine's 10 s
+          # main-thread window while assets are still loading, so try a few times.
+          for i in 1 2 3 4 5; do
+            "$PY" tools/mcp_call.py look '{"width": 640}' --image smoke/sandbox.jpg && break
+            sleep 10
+          done
           "$PY" tools/mcp_call.py logs > smoke/logs.txt 2>&1 || true
           kill $PID 2>/dev/null || true
           sleep 2
