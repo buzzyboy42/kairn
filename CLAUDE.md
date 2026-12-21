@@ -136,7 +136,7 @@ The `kairn` MCP server (see `.mcp.json`) is only up while the engine is running.
 
 - `engine/core` logging, jobs, file watching, main-thread queue, cooked-file helpers (`cook.h`)
 - `engine/rhi` graphics API abstraction; `engine/rhi/metal` is the only place Metal code may live;
-  `engine/rhi/d3d12` is the Windows backend (M8, a placeholder for now)
+  `engine/rhi/d3d12` is the Windows backend (M8: Direct3D 12 with DXC, no ray tracing yet)
 - `engine/platform` the few OS calls with per-platform versions (`os.h`)
 - `engine/render` renderer + Slang shader compiler; probe GI in `gi.cpp`, reflections in `reflections.cpp`, clouds/fog/rain in
   `weather.cpp`, depth of field and motion blur in `lens.cpp` (docs/lighting.md); weather state in `engine/world/world.cpp` (`Environment::advance`)
@@ -188,5 +188,6 @@ The `kairn` MCP server (see `.mcp.json`) is only up while the engine is running.
 - Never block the main thread from the MCP thread without a timeout.
 - Portability: no platform code outside `rhi/<backend>`, `platform` and `app`. OS calls the C++ library and SDL lack
   (process id, running a command, UTC time) go in `engine/platform/os.cpp` with a macOS and a Windows version.
-  The Windows build on GitHub Actions (`.github/workflows/windows.yml`) compiles every push: check it after
-  pushing (`gh run list`).
+  The Windows build on GitHub Actions (`.github/workflows/windows.yml`) compiles every push and smoke-tests
+  the sandbox on WARP (software Direct3D, debug layer on): check it after pushing (`gh run list`); its
+  `kairn-windows-smoke` artifact has a screenshot and the logs.

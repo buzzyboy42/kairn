@@ -376,10 +376,10 @@ M80.3 9.7h4.4V28h-4.4ZM88.4 9.7h4.3v3.5c1-2.4 3.2-4.1 6.7-3.8v4.5c-4.2-.6-6.6 1.
 </g></svg>
 </section>
 <section id="roadmap" class="band"><div class="wrap pair road">
-<div><h2>Roadmap</h2><p>Version 0.1 is open source under the Apache License 2.0. <a href="https://github.com/buzzyboy42/kairn/releases">Download it</a> for macOS or build it from <a href="https://github.com/buzzyboy42/kairn">the source on GitHub</a>.</p></div>
+<div><h2>Roadmap</h2><p>Version 0.1 is open source under the Apache License 2.0. <a href="https://github.com/buzzyboy42/kairn/releases">Download it</a> for macOS or Windows (preview), or build it from <a href="https://github.com/buzzyboy42/kairn">the source on GitHub</a>.</p></div>
 <div>
 <div class="row"><span class="state done">Done</span><div><strong>macOS · Metal</strong><small>Build and package signed apps on Apple silicon.</small></div></div>
-<div class="row"><span class="state">Next</span><div><strong>Windows · D3D12</strong><small>A graphics backend and packaging for Windows 10 and 11.</small></div></div>
+<div class="row"><span class="state">Preview</span><div><strong>Windows · D3D12</strong><small>A download for Windows 10 and 11; real-GPU testing, ray tracing and packaged games next.</small></div></div>
 <a href="#/docs/platforms" class="inline">See all milestones <svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><use href="#arr"/></svg></a>
 </div></div></section>
 </div>
@@ -393,7 +393,7 @@ M80.3 9.7h4.4V28h-4.4ZM88.4 9.7h4.3v3.5c1-2.4 3.2-4.1 6.7-3.8v4.5c-4.2-.6-6.6 1.
 <div class="eyeline">Documentation · v0.1</div>
 <article class="doc" data-id="start" data-group="Start here" data-title="Getting started">
 <h1>Getting started</h1>
-<p class="sub">The quickest start is the <a href="https://github.com/buzzyboy42/kairn/releases">macOS download</a>: unzip it and follow <code>START_HERE.md</code>. The steps below build Kairn from <a href="https://github.com/buzzyboy42/kairn">its source on GitHub</a>.</p>
+<p class="sub">The quickest start is the <a href="https://github.com/buzzyboy42/kairn/releases">download</a> (macOS, or Windows as a preview): unzip it and follow <code>START_HERE.md</code>. The steps below build Kairn from <a href="https://github.com/buzzyboy42/kairn">its source on GitHub</a>.</p>
 <h2>Requirements</h2>
 <ul><li>A Mac with Apple silicon and macOS 26 or later. Hardware ray tracing is used where the GPU has it, with software and screen-space paths elsewhere.</li>
 <li>Xcode command line tools. <code>tools/bootstrap.sh</code> installs CMake and Ninja into the repo and fetches pinned third-party sources; no Homebrew needed.</li></ul>
@@ -729,14 +729,14 @@ build/kairn --project projects/openworld --join 192.168.1.20</code></pre>
 
 <article class="doc" data-id="platforms" data-group="Shipping" data-title="Platforms and roadmap">
 <h1>Platforms and roadmap</h1>
-<p class="sub">Mac today, Windows next.</p>
+<p class="sub">Mac today; Windows in preview.</p>
 <table>
 <tr><th>Platform</th><th>Status</th></tr>
 <tr><td>macOS 26+, Apple silicon</td><td>Complete: Metal backend, MetalFX, hardware ray tracing where available, packaged signed apps.</td></tr>
-<tr><td>Windows 10/11</td><td>Next (M8): a D3D12 backend behind the same RHI, DXR ray tracing, a Windows package. The plan is to build and test on a Windows PC.</td></tr>
+<tr><td>Windows 10/11</td><td>Preview (M8): a Direct3D 12 backend behind the same RHI and a Windows download, so far tested on Microsoft's software renderer. Still to come: testing on real graphics cards, DXR ray tracing, packaged games.</td></tr>
 <tr><td>Linux, consoles</td><td>Later, behind the same seams.</td></tr>
 </table>
-<p>Because platform code is confined to the RHI backend and the app layer, the Windows port adds a backend rather than changing the engine. Shaders are already Slang, which compiles to both Metal and D3D12.</p>
+<p>Because platform code is confined to the RHI backend and the app layer, the Windows port adds a backend rather than changing the engine. Shaders are Slang, compiled to Metal on macOS and to HLSL for Direct3D 12 on Windows.</p>
 <h2>Done</h2>
 <p>M0 foundations · M1 3D, light, tools · M2 physics and play · M3 open worlds and editor · M4 GI, reflections, weather · M5 animation, AI, vehicles · M6 water, audio · M7 UI, saves · M9 ragdolls, combat, cinematics · M10 IK and animation graphs · M11 pursuits, weapons, missions · M12 cooking, streaming, packaging · M13 lens · M14 AI levels of detail · M15 multiplayer.</p>
 </article>

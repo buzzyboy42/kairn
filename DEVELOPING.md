@@ -41,7 +41,7 @@ person), F1 (free fly camera: hold right mouse to look), Tab (the editor; see [d
 | Folder | What lives there |
 |---|---|
 | `engine/core` | logging (ring buffer the MCP tools read), job system, file watcher, main-thread queue, math, cooked-file helpers (`cook.h`: hash, file stamps, binary writer/reader) |
-| `engine/rhi` | graphics API abstraction; `rhi/metal` is the only Metal/Objective-C++ code; `rhi/d3d12` is Windows (M8) |
+| `engine/rhi` | graphics API abstraction; `rhi/metal` is the only Metal/Objective-C++ code; `rhi/d3d12` is Direct3D 12 on Windows (M8) |
 | `engine/platform` | OS calls with macOS and Windows versions (`os.h`) |
 | `engine/render` | renderer (sky, shadows, PBR, TAAU, post), probe GI (`gi.cpp`, `gi.h`), reflections (`reflections.cpp`), weather passes (`weather.cpp`: clouds, volumetric fog, rain) and cloud noise (`cloud_noise.cpp`), water surfaces and the under-water view (`water.cpp`), Slang compiler wrapper, Dear ImGui drawing (`ui_draw.cpp`) |
 | `engine/assets` | model import (glTF, FBX, OBJ), primitives, LODs, textures (mips and BC compression in `textures.cpp`), cooked model files (`readCooked`/`writeCooked`), collision geometry; generated models (`setGenerated`); building meshes (`building.cpp`) |
@@ -90,8 +90,10 @@ ImGui draw lists last, on the display image). The MCP `play` tool calls the same
   `mainQueue.call(..., timeout)`.
 - **No platform code outside `rhi/<backend>`, `platform` and `app`.** `engine/platform/os.h` holds the few OS calls
   (process id, running slangc, UTC time) with macOS and Windows versions. Windows builds on GitHub Actions on every
-  push (`.github/workflows/windows.yml`, clang-cl + Ninja); `engine/rhi/d3d12` is a placeholder until M8's Direct3D
-  12 backend is written, so kairn.exe links but stops at startup with "no graphics device".
+  push (`.github/workflows/windows.yml`, clang-cl + Ninja), start the sandbox on WARP (a run with the Direct3D
+  debug layer, which must log no errors, and a run that takes a screenshot) and build the Windows zip. Shaders reach
+  Direct3D 12 as Slang's HLSL, renumbered to the Metal slots by `prepareHlsl` in `render/shader_compiler.cpp`, then
+  compiled by DXC (HLSL 2018) in `rhi/d3d12/d3d12_device.cpp`.
 - **Units**: meters, kilograms, seconds, degrees in text formats, photometric light units (lux, cd/m²).
 - **Coordinates**: right-handed, +Y up, cameras and characters face -Z. Matrices are column-major. Depth is
   reverse-Z.

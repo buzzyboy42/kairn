@@ -3,6 +3,27 @@
 What changed in each milestone, written for the people working on Kairn. The roadmap is in [PLAN.md](PLAN.md);
 how the code fits together is in [DEVELOPING.md](DEVELOPING.md).
 
+## Direct3D 12 backend and the first downloads (M8, 2026-12-21)
+
+Kairn now runs on Windows. The Direct3D 12 backend replaces the placeholder, and release 0.1.0 has downloads for
+macOS and, as a preview, Windows.
+
+- `engine/rhi/d3d12`: the whole RHI on Direct3D 12: textures (with mips and BC formats), buffers, pipelines with a
+  root signature per shader (constant and structured buffers as root views, textures and samplers in tables), a
+  swap chain, per-frame descriptor rings, deferred release, GPU timestamps for `look {"profile": true}` and readback
+  for `look`. No ray tracing yet (the renderer uses its probe and screen-space paths) and no MetalFX equivalent
+  (TAAU instead). `KAIRN_D3D12_WARP=1` uses Microsoft's software renderer; `KAIRN_D3D12_DEBUG=1` turns on the debug
+  layer and logs its messages.
+- Shaders: Slang writes HLSL, `prepareHlsl` (`render/shader_compiler.cpp`) renumbers its registers to the same slots
+  as Metal, and DXC compiles it at runtime (HLSL 2018, which accepts Slang's per-component ternaries).
+  `tools/bootstrap.sh` fetches a pinned DXC release on Windows; its DLLs ship next to kairn.exe.
+- CI starts the sandbox on WARP twice (debug layer: no errors allowed; then a screenshot), packages the Windows zip
+  and cooks the sandbox from the unzipped copy.
+- `tools/release_windows.sh` makes `Kairn-<version>-windows.zip`. Both release scripts now ship only projects that
+  are in git, and the macOS zip has no resource-fork files (they broke cooking).
+- The MCP port is bound exclusively, so a second engine on Windows reports the port as taken instead of sharing it.
+- The macOS build needs macOS 26 (it was wrongly stated as 14); `tools/package.sh` writes the real minimum.
+
 ## Windows build on GitHub Actions (M8 groundwork, 2026-12-17)
 
 Kairn has no Windows PC to test on yet, so the first step of M8 is a build that runs on GitHub's Windows machines on
